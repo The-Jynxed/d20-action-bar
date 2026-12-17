@@ -1,0 +1,81 @@
+// Settings. Art settings are world settings (the GM sets them, every player sees the same art).
+// Layout settings are client settings (each player sets their own size, position and slot count).
+import { MODULE_ID, ART, MAX_SLOTS, t } from "./constants.js";
+
+export function registerSettings(onArtChange, onLayoutChange) {
+  const art = (key, def, extra = {}) =>
+    game.settings.register(MODULE_ID, key, {
+      name: t(`Settings.${key}.Name`),
+      hint: t(`Settings.${key}.Hint`),
+      scope: "world",
+      config: true,
+      default: def,
+      onChange: onArtChange,
+      ...extra,
+    });
+  const image = (key, def) => art(key, def, { type: String, filePicker: "image" });
+  const px = (key, def, max = 128) => art(key, def, { type: Number, range: { min: 0, max, step: 1 } });
+
+  const repeatChoices = {
+    stretch: t("Repeat.stretch"),
+    repeat: t("Repeat.repeat"),
+    round: t("Repeat.round"),
+    space: t("Repeat.space"),
+  };
+
+  // Main panel frame: one 9-slice image (corners, edges, middle in a single picture).
+  image("frameImage", `${ART}/frame-9slice.png`);
+  // Slice insets in pixels of the source image, CSS order: "top right bottom left" or one number for all.
+  art("frameSlice", "32", { type: String });
+  px("frameWidth", 24);
+  art("frameRepeat", "round", { type: String, choices: repeatChoices });
+  // Panel background: a seamless tile drawn behind everything inside the frame.
+  image("backgroundImage", `${ART}/wood-tile.png`);
+  px("backgroundTile", 128, 512);
+
+  // Icon border: drawn over each action button at full size. An SVG stays sharp at any size.
+  image("slotBorder", `${ART}/slot-border.svg`);
+  px("slotInset", 4, 24);
+  // Resource bar frame (9-slice, same idea as the panel frame).
+  image("barImage", `${ART}/bar-9slice.png`);
+  art("barSlice", "8", { type: String });
+  px("barWidth", 4, 32);
+
+  // Optional fill textures. Blank = built-in color gradient.
+  image("hpFill", "");
+  image("spellFill", "");
+  image("resourceFill", "");
+
+  // ---- Client (per player) ----
+  const client = (key, type, def, extra = {}) =>
+    game.settings.register(MODULE_ID, key, {
+      name: t(`Settings.${key}.Name`),
+      hint: t(`Settings.${key}.Hint`),
+      scope: "client",
+      config: true,
+      type,
+      default: def,
+      onChange: onLayoutChange,
+      ...extra,
+    });
+
+  client("enabled", Boolean, true);
+  client("slotCount", Number, 12, { range: { min: 1, max: MAX_SLOTS, step: 1 } });
+  client("slotsPerRow", Number, 12, { range: { min: 1, max: MAX_SLOTS, step: 1 } });
+  client("slotSize", Number, 48, { range: { min: 28, max: 96, step: 2 } });
+  client("scale", Number, 1, { range: { min: 0.5, max: 2, step: 0.05 } });
+  client("showPortrait", Boolean, true);
+  client("showNumbers", Boolean, true);
+  client("hideCoreHotbar", Boolean, false);
+  client("lockBar", Boolean, false);
+  client("resetPosition", Boolean, false);
+
+  // Where the player dragged the bar to. Not shown in the settings window.
+  game.settings.register(MODULE_ID, "position", {
+    scope: "client",
+    config: false,
+    type: Object,
+    default: {},
+    onChange: onLayoutChange,
+  });
+}

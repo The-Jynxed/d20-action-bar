@@ -1,0 +1,189 @@
+/* RPG Action Bar. All art comes in through --d20ab-* variables set from the module settings. */
+
+#d20ab {
+  --d20ab-slot-size: 48px;
+  --d20ab-per-row: 12;
+  --d20ab-scale: 1;
+  position: fixed;
+  left: 50%;
+  bottom: 72px;
+  transform: translateX(-50%) scale(var(--d20ab-scale));
+  transform-origin: bottom center;
+  z-index: 60;
+  color: #f3e6c4;
+  font-family: var(--font-primary, "Signika", sans-serif);
+  user-select: none;
+}
+body.d20ab-hide-hotbar #hotbar { display: none !important; }
+body.d20ab-hide-hotbar #d20ab:not(.placed) { bottom: 8px; }
+#d20ab.placed { bottom: auto; transform: scale(var(--d20ab-scale)); transform-origin: top left; }
+#d20ab.dragging { opacity: 0.85; }
+
+/* ---- The frame: one image, sliced by the browser into 9 pieces ---- */
+#d20ab .d20ab-inner {
+  border-style: solid;
+  border-width: var(--d20ab-frame-width, 24px);
+  border-image-source: var(--d20ab-frame-img);
+  border-image-slice: var(--d20ab-frame-slice, 32);
+  border-image-width: var(--d20ab-frame-width, 24px);
+  border-image-repeat: var(--d20ab-frame-repeat, round);
+  background-image: var(--d20ab-bg-img);
+  background-size: var(--d20ab-bg-size, auto);
+  background-repeat: repeat;
+  background-clip: padding-box;
+  background-color: #3b2414;
+  padding: 4px 6px;
+}
+
+#d20ab .d20ab-handle {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 14px;
+  height: 14px;
+  line-height: 14px;
+  font-size: 11px;
+  border-radius: 6px 6px 0 0;
+  background: rgba(30, 18, 8, 0.85);
+  color: #d9b45a;
+  cursor: grab;
+}
+#d20ab.locked .d20ab-handle { display: none; }
+
+#d20ab .d20ab-top { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+#d20ab .d20ab-portrait { flex: 0 0 auto; cursor: pointer; }
+#d20ab .d20ab-portrait[hidden] { display: none; }
+#d20ab .d20ab-portrait img {
+  width: 56px; height: 56px; object-fit: cover; object-position: top;
+  border: 2px solid #c9a24a; border-radius: 50%;
+  box-shadow: 0 0 0 2px #2a1a0c, 0 2px 6px rgba(0, 0, 0, 0.6);
+  background: #000;
+}
+#d20ab .d20ab-status { flex: 1 1 auto; min-width: 220px; }
+#d20ab .d20ab-name { font-size: 13px; font-weight: bold; color: #f6dc92; text-shadow: 0 1px 2px #000; margin-bottom: 2px; }
+#d20ab .d20ab-config { align-self: flex-start; color: #d9b45a; font-size: 12px; cursor: pointer; padding: 2px 4px; }
+#d20ab .d20ab-config:hover { color: #fff3c4; text-shadow: 0 0 6px #ffcf5a; }
+
+/* ---- Resource bars ---- */
+#d20ab .d20ab-bars { display: flex; flex-direction: column; gap: 3px; }
+#d20ab .d20ab-bar {
+  position: relative;
+  height: 18px;
+  border-style: solid;
+  border-width: var(--d20ab-bar-width, 4px);
+  border-image-source: var(--d20ab-bar-img);
+  border-image-slice: var(--d20ab-bar-slice, 8);
+  border-image-width: var(--d20ab-bar-width, 4px);
+  border-image-repeat: stretch;
+  background: rgba(10, 6, 3, 0.85);
+  background-clip: padding-box;
+  overflow: hidden;
+}
+#d20ab .d20ab-bar .fill {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  transition: width 0.3s ease;
+  background-size: auto 100%;
+  background-repeat: repeat-x;
+}
+#d20ab .kind-hp .fill { background-image: var(--d20ab-hp-fill), linear-gradient(#e24a3b, #8f1a12); }
+#d20ab .kind-spell .fill { background-image: var(--d20ab-spell-fill), linear-gradient(#5a8cf0, #1d3a8f); }
+#d20ab .kind-resource .fill { background-image: var(--d20ab-resource-fill), linear-gradient(#e0b64a, #8a5e12); }
+#d20ab .d20ab-bar .fill.temp { top: 0; bottom: 55%; background: linear-gradient(#ffe68a, #d8a92a); opacity: 0.9; }
+#d20ab .d20ab-bar .fill.nonlethal {
+  top: 55%;
+  background: repeating-linear-gradient(135deg, rgba(200, 200, 255, 0.75) 0 3px, rgba(60, 60, 120, 0.75) 3px 6px);
+}
+#d20ab .d20ab-bar .label {
+  position: relative; display: flex; justify-content: space-between; gap: 8px;
+  padding: 0 6px; font-size: 11px; line-height: 10px; height: 100%; align-items: center;
+  color: #fff; text-shadow: 0 0 2px #000, 0 1px 1px #000; white-space: nowrap;
+}
+#d20ab .d20ab-bar .label .temp { color: #ffe68a; }
+#d20ab .d20ab-bar .label .nl { color: #c8c8ff; }
+#d20ab .d20ab-bar.empty .label .nums { color: #ff9b8f; }
+
+/* ---- Action buttons ---- */
+#d20ab .d20ab-slots {
+  display: grid;
+  grid-template-columns: repeat(var(--d20ab-per-row), var(--d20ab-slot-size));
+  gap: 4px;
+  justify-content: center;
+}
+#d20ab .d20ab-slot {
+  position: relative;
+  width: var(--d20ab-slot-size);
+  height: var(--d20ab-slot-size);
+  background: rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+}
+/* The icon border sits on top of the icon, stretched to the slot. Replace slot-border.svg to restyle it. */
+#d20ab .d20ab-slot::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: var(--d20ab-slot-border) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+#d20ab .d20ab-slot img {
+  position: absolute;
+  inset: var(--d20ab-slot-inset, 4px);
+  width: calc(100% - 2 * var(--d20ab-slot-inset, 4px));
+  height: calc(100% - 2 * var(--d20ab-slot-inset, 4px));
+  object-fit: cover;
+  border: none;
+  pointer-events: none;
+}
+#d20ab .d20ab-slot.empty { background: rgba(0, 0, 0, 0.35); cursor: default; }
+#d20ab .d20ab-slot:not(.empty):hover img { filter: brightness(1.25); }
+#d20ab .d20ab-slot:not(.empty):active img { filter: brightness(0.8); }
+#d20ab .d20ab-slot.over { box-shadow: 0 0 0 2px #ffcf5a, 0 0 10px #ffcf5a; }
+#d20ab .d20ab-slot.active img { box-shadow: inset 0 0 0 2px #7cf27c; filter: drop-shadow(0 0 4px #7cf27c); }
+#d20ab .d20ab-slot.active::before {
+  content: ""; position: absolute; inset: 1px; z-index: 1; pointer-events: none;
+  box-shadow: inset 0 0 8px 2px rgba(124, 242, 124, 0.8);
+}
+#d20ab .d20ab-slot.spent img { filter: grayscale(1) brightness(0.5); }
+#d20ab .d20ab-slot.missing img { opacity: 0.5; }
+#d20ab .d20ab-slot .charges, #d20ab .d20ab-slot .key {
+  position: absolute; z-index: 2; font-size: 11px; font-weight: bold;
+  color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; pointer-events: none;
+}
+#d20ab .d20ab-slot .charges { right: 4px; bottom: 2px; }
+#d20ab .d20ab-slot .key { left: 4px; top: 1px; color: #f6dc92; font-size: 10px; }
+
+/* ---- Right-click menu ---- */
+#d20ab-menu {
+  position: fixed; z-index: 1000; min-width: 150px;
+  background: #24170c; border: 1px solid #c9a24a; border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7); padding: 3px 0;
+}
+#d20ab-menu a { display: block; padding: 4px 10px; color: #f3e6c4; font-size: 13px; cursor: pointer; }
+#d20ab-menu a:hover { background: #4a3018; color: #fff; }
+#d20ab-menu i { width: 16px; color: #d9b45a; }
+
+/* ---- Bar picker dialog ---- */
+.d20ab-cfg .d20ab-cfg-row { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
+.d20ab-cfg .hint { opacity: 0.7; font-size: 0.9em; }
+
+/* ---- 9-slice tool ---- */
+.d20ab-slicer .row { display: flex; gap: 8px; align-items: center; margin: 4px 0; }
+.d20ab-slicer .row input[type="text"] { flex: 1; }
+.d20ab-slicer .nums label { display: flex; align-items: center; gap: 4px; }
+.d20ab-slicer .nums input { width: 60px; }
+.d20ab-slicer .hint { font-size: 0.85em; opacity: 0.8; margin: 4px 0; }
+.d20ab-slicer .source {
+  position: relative; display: inline-block; margin: 4px 0;
+  background: repeating-conic-gradient(#888 0 25%, #bbb 0 50%) 0 0 / 16px 16px;
+}
+.d20ab-slicer .source::after {
+  content: attr(data-size); position: absolute; right: 2px; bottom: -16px; font-size: 10px; opacity: 0.7;
+}
+.d20ab-slicer .source img { display: block; max-width: 100%; max-height: 300px; min-width: 120px; image-rendering: pixelated; border: none; }
+.d20ab-slicer .guide { position: absolute; background: #ff2fd2; box-shadow: 0 0 0 1px #000; z-index: 2; }
+.d20ab-slicer .guide.v { top: 0; bottom: 0; width: 2px; margin-left: -1px; cursor: ew-resize; }
+.d20ab-slicer .guide.h { left: 0; right: 0; height: 2px; margin-top: -1px; cursor: ns-resize; }
+.d20ab-slicer .guide::before { content: ""; position: absolute; inset: -5px; }
+.d20ab-slicer .previews { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.d20ab-slicer .preview { box-sizing: border-box; background: #3b2414; }
+.d20ab-slicer .preview.small { width: 140px; height: 70px; }
+.d20ab-slicer .preview.wide { width: 360px; height: 120px; }

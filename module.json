@@ -1,0 +1,46 @@
+{
+  "id": "d20-action-bar",
+  "title": "RPG Action Bar (PF1 / 3.5)",
+  "description": "A video-game style bar at the bottom of the screen: health, vigor, spell and resource bars, plus drag-and-drop ability buttons for Pathfinder 1e (and D&D 3.5 through the D35E system). The frame is drawn from 9-slice art you can replace.",
+  "version": "0.1.0",
+  "authors": [
+    {
+      "name": "jynxedlove"
+    }
+  ],
+  "url": "https://github.com/The-Jynxed/d20-action-bar",
+  "compatibility": {
+    "minimum": "12",
+    "verified": "14"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "pf1",
+        "type": "system",
+        "compatibility": {
+          "minimum": "11"
+        }
+      },
+      {
+        "id": "D35E",
+        "type": "system"
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    "styles/action-bar.css"
+  ],
+  "languages": [
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "manifest": "https://github.com/The-Jynxed/d20-action-bar/releases/latest/download/module.json",
+  "download": "https://github.com/The-Jynxed/d20-action-bar/releases/download/v0.1.0/d20-action-bar.zip"
+}

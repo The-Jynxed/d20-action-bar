@@ -1,0 +1,178 @@
+{
+  "D20AB": {
+    "Settings": {
+      "frameImage": {
+        "Name": "Frame image (9-slice)",
+        "Hint": "One painted picture of the whole frame. The module cuts it into corners, edges and middle for you; set where the cuts go with the 9-slice tool above."
+      },
+      "frameSlice": {
+        "Name": "Frame slice insets",
+        "Hint": "Pixels from each edge of the frame image where the cuts go: one number for all sides, or four as 'top right bottom left'. Easier to set by dragging lines in the 9-slice tool."
+      },
+      "frameWidth": {
+        "Name": "Frame thickness on screen",
+        "Hint": "How thick the frame is drawn, in pixels. Corners are scaled to this size."
+      },
+      "frameRepeat": {
+        "Name": "Frame edge style",
+        "Hint": "How the edge pieces fill a long side: stretched, tiled, tiled and resized to fit whole copies, or tiled with gaps."
+      },
+      "backgroundImage": {
+        "Name": "Panel background",
+        "Hint": "A seamless image tiled behind the bars and buttons, inside the frame (the wood)."
+      },
+      "backgroundTile": {
+        "Name": "Background tile size",
+        "Hint": "Size in pixels each background tile is drawn at. 0 uses the image's own size."
+      },
+      "slotBorder": {
+        "Name": "Button border (SVG or PNG)",
+        "Hint": "Drawn over every action button at full size. An SVG stays sharp at any button size."
+      },
+      "slotInset": {
+        "Name": "Icon inset",
+        "Hint": "How far, in pixels, the icon sits inside the button border."
+      },
+      "barImage": {
+        "Name": "Bar frame image (9-slice)",
+        "Hint": "Frame around each health or resource bar, sliced the same way as the panel frame."
+      },
+      "barSlice": {
+        "Name": "Bar slice insets",
+        "Hint": "Same as the frame slice insets, for the bar frame image."
+      },
+      "barWidth": {
+        "Name": "Bar frame thickness",
+        "Hint": "Thickness of the bar frame on screen, in pixels."
+      },
+      "hpFill": {
+        "Name": "Health fill texture",
+        "Hint": "Optional image tiled across the health bar's fill. Leave blank for the red gradient."
+      },
+      "spellFill": {
+        "Name": "Spell fill texture",
+        "Hint": "Optional image for spell and power point bars. Blank uses the blue gradient."
+      },
+      "resourceFill": {
+        "Name": "Resource fill texture",
+        "Hint": "Optional image for other resource bars (ki, rage, channel and so on). Blank uses the gold gradient."
+      },
+      "enabled": {
+        "Name": "Show the action bar",
+        "Hint": "Turn the bar on or off for you only."
+      },
+      "slotCount": {
+        "Name": "Number of buttons",
+        "Hint": "How many action buttons to show."
+      },
+      "slotsPerRow": {
+        "Name": "Buttons per row",
+        "Hint": "Set lower than the number of buttons to get two or more rows."
+      },
+      "slotSize": {
+        "Name": "Button size",
+        "Hint": "Size of each action button in pixels."
+      },
+      "scale": {
+        "Name": "Overall size",
+        "Hint": "Scales the whole bar up or down."
+      },
+      "showPortrait": {
+        "Name": "Show portrait",
+        "Hint": "Show the character's portrait. Click it to open their sheet."
+      },
+      "showNumbers": {
+        "Name": "Show key numbers",
+        "Hint": "Show 1, 2, 3... on the first twelve buttons. Keys themselves are set under Configure Controls."
+      },
+      "hideCoreHotbar": {
+        "Name": "Hide Foundry's macro bar",
+        "Hint": "Hide Foundry's own macro hotbar so this bar can sit at the bottom."
+      },
+      "lockBar": {
+        "Name": "Lock the bar",
+        "Hint": "Stops moving the bar and rearranging or clearing buttons. Using buttons and dropping new ones still works."
+      },
+      "resetPosition": {
+        "Name": "Reset bar position",
+        "Hint": "Tick and save to put the bar back at the bottom center."
+      }
+    },
+    "Repeat": {
+      "stretch": "Stretch",
+      "repeat": "Tile",
+      "round": "Tile to fit",
+      "space": "Tile with gaps"
+    },
+    "Bar": {
+      "hp": "Health",
+      "vigor": "Vigor",
+      "wounds": "Wounds",
+      "spellPoints": "{book} points",
+      "spells": "{book} spells",
+      "powerPoints": "{book} power points",
+      "tempTip": "Temporary HP: {n}",
+      "nlTip": "Nonlethal damage: {n}"
+    },
+    "Misc": {
+      "skill": "Skill check: {id}",
+      "save": "Saving throw: {id}",
+      "ability": "Ability check: {id}",
+      "bab": "Base attack bonus",
+      "cmb": "Combat maneuver",
+      "melee": "Melee attack",
+      "ranged": "Ranged attack",
+      "initiative": "Roll initiative",
+      "defenses": "Show defenses",
+      "concentration": "Concentration: {id}",
+      "cl": "Caster level check: {id}"
+    },
+    "Warn": {
+      "notOwnItem": "Drag the item from this character's own sheet, so the button uses their copy.",
+      "missing": "That item is no longer on this character.",
+      "useFailed": "Using that button failed. The console (F12) has details.",
+      "cantHold": "The action bar can't hold that. Drop an item, spell, ability, action, skill, save or macro."
+    },
+    "Slot": {
+      "missing": "Missing item"
+    },
+    "Ui": {
+      "handle": "Drag to move the bar",
+      "configBars": "Choose which bars to show",
+      "configHint": "Tick the bars to show for this character. Only you see this choice.",
+      "noBars": "This character has nothing to show as a bar.",
+      "configTitle": "Bars for {name}",
+      "save": "Save",
+      "auto": "Automatic"
+    },
+    "Menu": {
+      "open": "Open sheet",
+      "chat": "Post to chat",
+      "clear": "Remove from bar"
+    },
+    "Slicer": {
+      "gmOnly": "Only the GM can change the bar art.",
+      "target": "Which frame",
+      "frame": "Panel frame",
+      "bar": "Bar frame",
+      "browse": "Browse",
+      "hint": "Drag the pink lines onto the inside edge of your corners. Everything outside the lines is a corner or an edge; the middle is not drawn on the panel (the background shows there).",
+      "top": "Top",
+      "right": "Right",
+      "bottom": "Bottom",
+      "left": "Left",
+      "width": "Thickness",
+      "repeat": "Edges",
+      "previewHint": "Preview at a small and a wide size. Corners must not stretch; if they do, move the lines further in.",
+      "title": "9-slice frame tool",
+      "cancel": "Cancel",
+      "saved": "Frame art saved.",
+      "menuName": "9-slice frame tool",
+      "menuLabel": "Open tool",
+      "menuHint": "Load one painted frame image and drag guide lines to set where it is cut. No hand-cutting into nine files needed."
+    },
+    "Keys": {
+      "slot": "Use action bar button {n}"
+    }
+  }
+}

@@ -1,0 +1,332 @@
+// The bar itself: one fixed element on the page, rebuilt whenever the shown actor changes.
+// It is plain HTML (not a Foundry window), so it works the same on Foundry v12, v13 and v14.
+import { MODULE_ID, MAX_SLOTS, t, setting, currentActor, actorKey, escape } from "./constants.js";
+import { getAdapter } from "./adapters.js";
+
+const DRAG_TYPE = "d20ab-slot";
+
+export class ActionBar {
+  constructor() {
+    this.el = null;
+    this.actor = null;
+    this._timer = null;
+  }
+
+  /* ---------------- Storage (user flags, so each player keeps their own layout) ---------------- */
+
+  getSlots(actor) {
+    const all = game.user.getFlag(MODULE_ID, "slots") ?? {};
+    const list = Array.isArray(all[actorKey(actor)]) ? [...all[actorKey(actor)]] : [];
+    list.length = Math.max(list.length, MAX_SLOTS);
+    return list;
+  }
+
+  async setSlots(actor, list) {
+    // Flags merge objects, and arrays are replaced whole, which is what we want here.
+    const clean = list.map(s => s ?? null);
+    while (clean.length && clean[clean.length - 1] === null) clean.pop();
+    await game.user.setFlag(MODULE_ID, `slots.${actorKey(actor)}`, clean);
+  }
+
+  getBarKeys(actor) {
+    const all = game.user.getFlag(MODULE_ID, "bars") ?? {};
+    return all[actorKey(actor)] ?? null; // null = automatic choice
+  }
+
+  async setBarKeys(actor, keys) {
+    await game.user.setFlag(MODULE_ID, `bars.${actorKey(actor)}`, keys);
+  }
+
+  /** Back to the automatic choice. Foundry v14 deletes keys with the _del operator; v12/v13 use the "-=" key form. */
+  async clearBarKeys(actor) {
+    const path = `flags.${MODULE_ID}.bars`;
+    const update = globalThis._del !== undefined
+      ? { [`${path}.${actorKey(actor)}`]: globalThis._del }
+      : { [`${path}.-=${actorKey(actor)}`]: null };
+    await game.user.update(update);
+  }
+
+  /* ---------------- Rendering ---------------- */
+
+  /** Rebuilds at most once per animation frame, so a burst of updates draws once. */
+  refresh() {
+    if (this._timer) return;
+    this._timer = requestAnimationFrame(() => {
+      this._timer = null;
+      this.render();
+    });
+  }
+
+  render() {
+    const adapter = getAdapter();
+    const actor = adapter && setting("enabled") ? currentActor() : null;
+    this.actor = actor;
+    if (!actor) {
+      this.el?.remove();
+      this.el = null;
+      return;
+    }
+    if (!this.el) this.el = this._create();
+
+    this.el.classList.toggle("locked", setting("lockBar"));
+    this._applyLayout();
+    this.el.querySelector(".d20ab-portrait").hidden = !setting("showPortrait");
+    const img = this.el.querySelector(".d20ab-portrait img");
+    img.src = actor.img || actor.prototypeToken?.texture?.src || "icons/svg/mystery-man.svg";
+    img.dataset.tooltip = actor.name;
+    this.el.querySelector(".d20ab-name").textContent = actor.token?.name ?? actor.name;
+
+    this._renderBars(adapter, actor);
+    this._renderSlots(adapter, actor);
+  }
+
+  _create() {
+    const el = document.createElement("section");
+    el.id = "d20ab";
+    el.className = "d20ab";
+    el.innerHTML = `
+      <div class="d20ab-handle" data-tooltip="${escape(t("Ui.handle"))}"><i class="fas fa-grip-lines"></i></div>
+      <div class="d20ab-inner">
+        <div class="d20ab-top">
+          <div class="d20ab-portrait"><img alt=""></div>
+          <div class="d20ab-status">
+            <div class="d20ab-name"></div>
+            <div class="d20ab-bars"></div>
+          </div>
+          <a class="d20ab-config" data-tooltip="${escape(t("Ui.configBars"))}"><i class="fas fa-sliders"></i></a>
+        </div>
+        <div class="d20ab-slots"></div>
+      </div>`;
+    document.body.appendChild(el);
+
+    el.querySelector(".d20ab-config").addEventListener("click", () => this.configureBars());
+    el.querySelector(".d20ab-portrait").addEventListener("click", () => this.actor?.sheet?.render(true));
+    this._bindHandle(el.querySelector(".d20ab-handle"));
+    return el;
+  }
+
+  _applyLayout() {
+    const el = this.el;
+    const size = setting("slotSize");
+    el.style.setProperty("--d20ab-slot-size", `${size}px`);
+    el.style.setProperty("--d20ab-per-row", Math.min(setting("slotsPerRow"), setting("slotCount")));
+    el.style.setProperty("--d20ab-scale", setting("scale"));
+    const pos = setting("position") ?? {};
+    if (Number.isFinite(pos.left) && Number.isFinite(pos.top)) {
+      el.classList.add("placed");
+      el.style.left = `${Math.max(0, Math.min(window.innerWidth - 40, pos.left))}px`;
+      el.style.top = `${Math.max(0, Math.min(window.innerHeight - 40, pos.top))}px`;
+    } else {
+      el.classList.remove("placed");
+      el.style.left = "";
+      el.style.top = "";
+    }
+  }
+
+  _renderBars(adapter, actor) {
+    const container = this.el.querySelector(".d20ab-bars");
+    const all = adapter.bars(actor);
+    const chosen = this.getBarKeys(actor);
+    const bars = chosen ? chosen.map(k => all.find(b => b.key === k)).filter(Boolean) : all.filter(b => b.kind !== "resource");
+
+    container.innerHTML = bars.map(b => {
+      const max = Math.max(b.max, 1);
+      const pct = v => `${Math.max(0, Math.min(100, (v / max) * 100))}%`;
+      let text = `${b.value} / ${b.max}`;
+      if (b.temp) text += ` <span class="temp">+${b.temp}</span>`;
+      if (b.nonlethal) text += ` <span class="nl">(${b.nonlethal} NL)</span>`;
+      const tip = [`<strong>${escape(b.label)}</strong>`, `${b.value} / ${b.max}`];
+      if (b.temp) tip.push(t("Bar.tempTip", { n: b.temp }));
+      if (b.nonlethal) tip.push(t("Bar.nlTip", { n: b.nonlethal }));
+      if (b.detail) tip.push(b.detail);
+      return `
+        <div class="d20ab-bar kind-${b.kind}${b.value <= 0 ? " empty" : ""}" data-key="${escape(b.key)}" data-tooltip="${escape(tip.join("<br>"))}">
+          <div class="fill" style="width:${pct(b.value)}"></div>
+          ${b.temp ? `<div class="fill temp" style="width:${pct(b.temp)}"></div>` : ""}
+          ${b.nonlethal ? `<div class="fill nonlethal" style="width:${pct(b.nonlethal)}"></div>` : ""}
+          <div class="label"><span class="name">${escape(b.label)}</span><span class="nums">${text}</span></div>
+        </div>`;
+    }).join("");
+  }
+
+  _renderSlots(adapter, actor) {
+    const container = this.el.querySelector(".d20ab-slots");
+    const slots = this.getSlots(actor);
+    const count = setting("slotCount");
+    const keyLabels = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="];
+    const parts = [];
+    for (let i = 0; i < count; i++) {
+      const info = adapter.describe(actor, slots[i]);
+      const cls = ["d20ab-slot"];
+      if (!info) cls.push("empty");
+      if (info?.missing) cls.push("missing");
+      if (info?.active) cls.push("active");
+      if (info?.charges && info.charges.value <= 0) cls.push("spent");
+      const charges = info?.charges ? `<span class="charges">${info.charges.value}${info.charges.max != null && info.charges.max !== info.charges.value ? `/${info.charges.max}` : ""}</span>` : "";
+      const num = setting("showNumbers") && i < keyLabels.length ? `<span class="key">${keyLabels[i]}</span>` : "";
+      parts.push(`
+        <div class="${cls.join(" ")}" data-index="${i}" ${info ? `data-tooltip="${escape(info.name)}"` : ""} draggable="${info && !setting("lockBar") ? "true" : "false"}">
+          ${info ? `<img src="${escape(info.img)}" alt="">` : ""}
+          ${charges}${num}
+        </div>`);
+    }
+    container.innerHTML = parts.join("");
+
+    for (const el of container.querySelectorAll(".d20ab-slot")) {
+      const index = Number(el.dataset.index);
+      el.addEventListener("click", ev => this.useSlot(index, ev));
+      el.addEventListener("contextmenu", ev => { ev.preventDefault(); this._menu(index, ev); });
+      el.addEventListener("dragstart", ev => {
+        const slot = this.getSlots(actor)[index];
+        if (!slot) return ev.preventDefault();
+        ev.dataTransfer.setData("text/plain", JSON.stringify({ type: DRAG_TYPE, from: index }));
+      });
+      el.addEventListener("dragover", ev => { ev.preventDefault(); el.classList.add("over"); });
+      el.addEventListener("dragleave", () => el.classList.remove("over"));
+      el.addEventListener("drop", ev => { el.classList.remove("over"); this._onDrop(index, ev); });
+    }
+  }
+
+  /* ---------------- Actions ---------------- */
+
+  async useSlot(index, ev) {
+    const actor = this.actor;
+    const adapter = getAdapter();
+    if (!actor || !adapter) return;
+    const slot = this.getSlots(actor)[index];
+    if (!slot) return;
+    try {
+      await adapter.use(actor, slot, ev ?? null);
+    } catch (err) {
+      console.error(`${MODULE_ID} | Using slot ${index + 1} failed`, err);
+      ui.notifications.error(t("Warn.useFailed"));
+    }
+  }
+
+  async _onDrop(index, ev) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    const actor = this.actor;
+    if (!actor) return;
+    let data;
+    try { data = JSON.parse(ev.dataTransfer.getData("text/plain")); } catch { return; }
+
+    const slots = this.getSlots(actor);
+    if (data?.type === DRAG_TYPE) {
+      if (setting("lockBar")) return;
+      const from = Number(data.from);
+      if (from === index) return;
+      [slots[from], slots[index]] = [slots[index], slots[from]];
+      return this.setSlots(actor, slots);
+    }
+
+    const slot = getAdapter()?.slotFromDrop(actor, data);
+    if (!slot) return ui.notifications.warn(t("Warn.cantHold"));
+    if (slot.error) return ui.notifications.warn(slot.error);
+    slots[index] = slot;
+    return this.setSlots(actor, slots);
+  }
+
+  async clearSlot(index) {
+    const slots = this.getSlots(this.actor);
+    slots[index] = null;
+    return this.setSlots(this.actor, slots);
+  }
+
+  /** Small right-click menu: open sheet, post to chat, clear. */
+  _menu(index, ev) {
+    document.getElementById("d20ab-menu")?.remove();
+    const actor = this.actor;
+    const slot = this.getSlots(actor)[index];
+    if (!slot) return;
+    const adapter = getAdapter();
+    const items = [["open", "fa-file-lines", t("Menu.open")]];
+    if (slot.kind === "item") items.push(["chat", "fa-comment", t("Menu.chat")]);
+    if (!setting("lockBar")) items.push(["clear", "fa-trash", t("Menu.clear")]);
+
+    const menu = document.createElement("nav");
+    menu.id = "d20ab-menu";
+    menu.innerHTML = items.map(([a, icon, label]) => `<a data-act="${a}"><i class="fas ${icon}"></i> ${escape(label)}</a>`).join("");
+    menu.style.left = `${ev.clientX}px`;
+    menu.style.top = `${ev.clientY}px`;
+    document.body.appendChild(menu);
+    const rect = menu.getBoundingClientRect();
+    if (rect.bottom > window.innerHeight) menu.style.top = `${ev.clientY - rect.height}px`;
+
+    const close = () => { menu.remove(); document.removeEventListener("pointerdown", outside, true); };
+    const outside = e => { if (!menu.contains(e.target)) close(); };
+    setTimeout(() => document.addEventListener("pointerdown", outside, true), 0);
+    menu.addEventListener("click", async e => {
+      const act = e.target.closest("a")?.dataset.act;
+      close();
+      if (act === "open") adapter.openSheet(actor, slot);
+      else if (act === "chat") adapter.toChat(actor, slot);
+      else if (act === "clear") this.clearSlot(index);
+    });
+  }
+
+  /** Choose which bars show for this actor. */
+  async configureBars() {
+    const actor = this.actor;
+    const adapter = getAdapter();
+    if (!actor || !adapter) return;
+    const all = adapter.bars(actor);
+    const chosen = this.getBarKeys(actor) ?? all.filter(b => b.kind !== "resource").map(b => b.key);
+    const rows = all.map(b => `
+      <label class="d20ab-cfg-row">
+        <input type="checkbox" name="${escape(b.key)}" ${chosen.includes(b.key) ? "checked" : ""}>
+        ${escape(b.label)} <span class="hint">(${b.value} / ${b.max})</span>
+      </label>`).join("");
+    const content = `<form class="d20ab-cfg"><p>${escape(t("Ui.configHint"))}</p>${rows || `<p>${escape(t("Ui.noBars"))}</p>`}</form>`;
+
+    const DialogV2 = foundry.applications?.api?.DialogV2;
+    const save = async form => {
+      const keys = all.map(b => b.key).filter(k => form.querySelector(`input[name="${CSS.escape(k)}"]`)?.checked);
+      await this.setBarKeys(actor, keys);
+    };
+    if (DialogV2) {
+      await DialogV2.wait({
+        window: { title: t("Ui.configTitle", { name: actor.name }) },
+        content,
+        buttons: [
+          { action: "save", label: t("Ui.save"), default: true, callback: (event, button) => save(button.form) },
+          { action: "auto", label: t("Ui.auto"), callback: () => this.clearBarKeys(actor) },
+        ],
+        rejectClose: false,
+      });
+    } else {
+      new Dialog({
+        title: t("Ui.configTitle", { name: actor.name }),
+        content,
+        buttons: { save: { label: t("Ui.save"), callback: html => save((html[0] ?? html).querySelector("form")) } },
+        default: "save",
+      }).render(true);
+    }
+  }
+
+  /* ---------------- Moving the bar ---------------- */
+
+  _bindHandle(handle) {
+    handle.addEventListener("pointerdown", ev => {
+      if (setting("lockBar") || ev.button !== 0) return;
+      ev.preventDefault();
+      const el = this.el;
+      const rect = el.getBoundingClientRect();
+      const dx = ev.clientX - rect.left, dy = ev.clientY - rect.top;
+      el.classList.add("placed", "dragging");
+      const move = e => {
+        el.style.left = `${e.clientX - dx}px`;
+        el.style.top = `${e.clientY - dy}px`;
+      };
+      const up = () => {
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", up);
+        el.classList.remove("dragging");
+        const r = el.getBoundingClientRect();
+        game.settings.set(MODULE_ID, "position", { left: Math.round(r.left), top: Math.round(r.top) });
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up);
+    });
+  }
+}
