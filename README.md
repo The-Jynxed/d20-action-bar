@@ -1,5 +1,7 @@
 # RPG Action Bar (Foundry VTT)
 
+> **Work in progress: art to come.** The frame, background and button art included now are simple placeholders. Everything else works, but it hasn't been tried in a live world yet.
+
 A video-game style bar at the bottom of the screen for **Pathfinder 1e**, and for D&D 3.5 through the **D35E** system.
 
 - Shows the selected character's portrait, hit points (or wounds and vigor), spells left per day or spell points, and any other resource you pick.
@@ -18,7 +20,7 @@ The bar stays on screen by default. **Fade the bar** in the module settings can 
 
 ## Art
 
-The frame, background, button border and bar frame are all images the GM can replace in the module settings. The ones included are simple placeholders.
+The frame, background, button border and bar frame are all images the GM can replace in the module settings. The ones included are simple placeholders until the final art is done.
 
 The frame is one painted picture. Open **9-slice frame tool** in the module settings, drag the guide lines onto the inside edge of the corners, and the bar cuts the picture into corners, edges and middle by itself. You don't need to cut it into nine files.
 
@@ -37,5 +39,3 @@ Then open your world and enable **RPG Action Bar (PF1 / 3.5)** in *Manage Module
 - **Foundry v14** with Pathfinder 1e **v12**
 - **Foundry v12 or v13** with Pathfinder 1e **v11**
 - D35E support is untested.
-
-This is an early version and hasn't been tried in a live world yet.
