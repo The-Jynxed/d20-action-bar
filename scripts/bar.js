@@ -62,14 +62,18 @@ export class ActionBar {
     const actor = adapter && setting("enabled") ? currentActor() : null;
     this.actor = actor;
     if (!actor) {
+      // Nothing to show (for example a GM with no token selected): give the screen back to Foundry's macro bar.
       this.el?.remove();
       this.el = null;
+      document.body.classList.remove("d20ab-replacing");
       return;
     }
     if (!this.el) this.el = this._create();
 
     this.el.classList.toggle("locked", setting("lockBar"));
     this._applyLayout();
+    this._mount();
+    this._applyFade();
     this.el.querySelector(".d20ab-portrait").hidden = !setting("showPortrait");
     const img = this.el.querySelector(".d20ab-portrait img");
     img.src = actor.img || actor.prototypeToken?.texture?.src || "icons/svg/mystery-man.svg";
@@ -97,9 +101,13 @@ export class ActionBar {
         </div>
         <div class="d20ab-slots"></div>
       </div>`;
-    document.body.appendChild(el);
+    // Where it goes on the page is decided by _mount().
 
     el.querySelector(".d20ab-config").addEventListener("click", () => this.configureBars());
+    // While something is dragged over the bar, show it fully even if it is faded.
+    el.addEventListener("dragenter", () => el.classList.add("drop-hover"));
+    el.addEventListener("dragleave", ev => { if (!el.contains(ev.relatedTarget)) el.classList.remove("drop-hover"); });
+    el.addEventListener("drop", () => el.classList.remove("drop-hover"), true);
     el.querySelector(".d20ab-portrait").addEventListener("click", () => this.actor?.sheet?.render(true));
     this._bindHandle(el.querySelector(".d20ab-handle"));
     return el;
@@ -121,6 +129,49 @@ export class ActionBar {
       el.style.left = "";
       el.style.top = "";
     }
+  }
+
+  /** Foundry's macro bar element, or null. ApplicationV2 (v13+) gives an HTMLElement; v12 gives jQuery. */
+  _hotbarElement() {
+    const el = ui.hotbar?.element;
+    if (el instanceof HTMLElement) return el;
+    return el?.[0] ?? document.getElementById("hotbar");
+  }
+
+  /**
+   * Put the bar on the page.
+   * - Replacing the macro bar on Foundry v13+: inside the macro bar's own container, in its place. The macro bar
+   *   is hidden only while this bar is showing, so it comes back whenever there's no character to show.
+   * - Replacing on Foundry v12: fixed at the bottom of the screen with the macro bar hidden.
+   * - Not replacing, or moved by hand: fixed on the page, above everything else.
+   */
+  _mount() {
+    const el = this.el;
+    const replace = setting("replaceHotbar");
+    const hotbar = this._hotbarElement();
+    const generation = game.release?.generation ?? 12;
+    const dock = replace && !el.classList.contains("placed") && generation >= 13 && hotbar?.parentElement
+      ? hotbar.parentElement
+      : null;
+
+    if (dock) {
+      if (el.parentElement !== dock || el.nextElementSibling !== hotbar) dock.insertBefore(el, hotbar);
+    } else if (el.parentElement !== document.body) {
+      document.body.appendChild(el);
+    }
+    el.classList.toggle("docked", !!dock);
+    document.body.classList.toggle("d20ab-replacing", !!replace);
+  }
+
+  /**
+   * "foundry": the same faded-ui class Foundry's own interface uses, so it fades exactly when Foundry's does.
+   * "hover": this bar's own fade, for any Foundry version and for a bar moved off the macro bar's spot.
+   */
+  _applyFade() {
+    const mode = setting("fadeMode");
+    this.el.classList.toggle("faded-ui", mode === "foundry");
+    this.el.classList.toggle("d20ab-fade-hover", mode === "hover");
+    this.el.style.setProperty("--d20ab-fade-opacity", String(setting("fadeOpacity")));
   }
 
   _renderBars(adapter, actor) {
@@ -153,7 +204,13 @@ export class ActionBar {
     const container = this.el.querySelector(".d20ab-slots");
     const slots = this.getSlots(actor);
     const count = setting("slotCount");
-    const keyLabels = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="];
+    // Label each button with the key actually bound to it under Configure Controls (blank if none).
+    const keyLabels = Array.from({ length: count }, (_, i) => {
+      const bind = game.keybindings.get(MODULE_ID, `slot${i + 1}`)?.[0];
+      if (!bind?.key) return "";
+      const mods = (bind.modifiers ?? []).map(m => m[0]).join("");
+      return (mods ? `${mods}+` : "") + bind.key.replace(/^(Digit|Key|Numpad)/, "");
+    });
     const parts = [];
     for (let i = 0; i < count; i++) {
       const info = adapter.describe(actor, slots[i]);
@@ -163,7 +220,7 @@ export class ActionBar {
       if (info?.active) cls.push("active");
       if (info?.charges && info.charges.value <= 0) cls.push("spent");
       const charges = info?.charges ? `<span class="charges">${info.charges.value}${info.charges.max != null && info.charges.max !== info.charges.value ? `/${info.charges.max}` : ""}</span>` : "";
-      const num = setting("showNumbers") && i < keyLabels.length ? `<span class="key">${keyLabels[i]}</span>` : "";
+      const num = setting("showNumbers") && keyLabels[i] ? `<span class="key">${escape(keyLabels[i])}</span>` : "";
       parts.push(`
         <div class="${cls.join(" ")}" data-index="${i}" ${info ? `data-tooltip="${escape(info.name)}"` : ""} draggable="${info && !setting("lockBar") ? "true" : "false"}">
           ${info ? `<img src="${escape(info.img)}" alt="">` : ""}
@@ -312,6 +369,13 @@ export class ActionBar {
       ev.preventDefault();
       const el = this.el;
       const rect = el.getBoundingClientRect();
+      // Moving a docked bar takes it out of the macro bar's spot; "Reset bar position" puts it back.
+      if (el.classList.contains("docked")) {
+        el.classList.remove("docked");
+        document.body.appendChild(el);
+        el.style.left = `${rect.left}px`;
+        el.style.top = `${rect.top}px`;
+      }
       const dx = ev.clientX - rect.left, dy = ev.clientY - rect.top;
       el.classList.add("placed", "dragging");
       const move = e => {

@@ -14,10 +14,37 @@
   font-family: var(--font-primary, "Signika", sans-serif);
   user-select: none;
 }
-body.d20ab-hide-hotbar #hotbar { display: none !important; }
-body.d20ab-hide-hotbar #d20ab:not(.placed) { bottom: 8px; }
+/* Replacing the macro bar: hidden only while this bar is on screen (the class is removed when it isn't). */
+body.d20ab-replacing #hotbar { display: none !important; }
+body.d20ab-replacing #d20ab:not(.placed):not(.docked) { bottom: 8px; }
+
+/* Docked (Foundry v13+): sits in the macro bar's own spot, so it follows Foundry's layout and interface scale. */
+#d20ab.docked {
+  position: relative;
+  left: auto; top: auto; bottom: auto;
+  align-self: center;
+  margin: 14px auto 0; /* room for the drag handle above it */
+  transform: scale(var(--d20ab-scale));
+  transform-origin: bottom center;
+  pointer-events: auto;
+}
+
 #d20ab.placed { bottom: auto; transform: scale(var(--d20ab-scale)); transform-origin: top left; }
 #d20ab.dragging { opacity: 0.85; }
+
+/* Fade on its own ("hover" mode): fades out a moment after the mouse leaves, comes back at once on hover,
+   and stays fully shown while something is being dragged onto it or it's being moved. */
+#d20ab.d20ab-fade-hover {
+  opacity: var(--d20ab-fade-opacity, 0.25);
+  transition: opacity 0.4s ease 0.8s;
+}
+#d20ab.d20ab-fade-hover:hover,
+#d20ab.d20ab-fade-hover:focus-within,
+#d20ab.d20ab-fade-hover.drop-hover,
+#d20ab.d20ab-fade-hover.dragging {
+  opacity: 1;
+  transition-delay: 0s;
+}
 
 /* ---- The frame: one image, sliced by the browser into 9 pieces ---- */
 #d20ab .d20ab-inner {

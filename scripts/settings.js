@@ -66,7 +66,15 @@ export function registerSettings(onArtChange, onLayoutChange) {
   client("scale", Number, 1, { range: { min: 0.5, max: 2, step: 0.05 } });
   client("showPortrait", Boolean, true);
   client("showNumbers", Boolean, true);
-  client("hideCoreHotbar", Boolean, false);
+  // Take the macro bar's place. On by default from Foundry v14, where the bottom of the screen was redesigned.
+  // Needs a reload, because number keys 1-0 are only handed to this bar when it replaces the macro bar.
+  client("replaceHotbar", Boolean, (game.release?.generation ?? 12) >= 14, { requiresReload: true });
+  // Fading: "off" keeps the bar on screen (default); "foundry" fades it along with Foundry's own interface
+  // (Foundry v13+); "hover" fades it whenever the mouse isn't over it.
+  client("fadeMode", String, "off", {
+    choices: { off: t("Fade.off"), foundry: t("Fade.foundry"), hover: t("Fade.hover") },
+  });
+  client("fadeOpacity", Number, 0.25, { range: { min: 0, max: 1, step: 0.05 } });
   client("lockBar", Boolean, false);
   client("resetPosition", Boolean, false);
 

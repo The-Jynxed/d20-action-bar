@@ -7,8 +7,14 @@ A video-game style bar at the bottom of the screen for **Pathfinder 1e**, and fo
 - Buffs toggle on and off from the bar.
 - Each player keeps their own buttons for each character.
 - Right-click a button to open its sheet, post it to chat, or remove it.
-- Bind a key to any button under **Configure Controls**. No keys are assigned by default, so nothing clashes with Foundry's own 1–0 macro bar.
+- Drop macros on it too, so it can stand in for Foundry's macro bar.
 - Drag the bar by its handle to move it, or lock it in place.
+
+## Replacing the macro bar
+
+On Foundry v14 the bar takes the macro bar's place by default. Number keys 1–0 use its first ten buttons, and each button shows its key in the corner. Foundry's macro bar comes back whenever there's no character to show, for example a GM with no token selected. Turn this off with **Replace Foundry's macro bar** in the module settings. It's off by default on v12 and v13, where buttons have no keys until you set them under **Configure Controls**.
+
+The bar stays on screen by default. **Fade the bar** in the module settings can make it fade along with the rest of Foundry's interface, or whenever the mouse isn't over it.
 
 ## Art
 

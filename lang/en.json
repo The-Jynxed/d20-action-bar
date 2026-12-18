@@ -83,11 +83,19 @@
       },
       "showNumbers": {
         "Name": "Show key numbers",
-        "Hint": "Show 1, 2, 3... on the first twelve buttons. Keys themselves are set under Configure Controls."
+        "Hint": "Show each button's key in its corner. Keys are set under Configure Controls."
       },
-      "hideCoreHotbar": {
-        "Name": "Hide Foundry's macro bar",
-        "Hint": "Hide Foundry's own macro hotbar so this bar can sit at the bottom."
+      "replaceHotbar": {
+        "Name": "Replace Foundry's macro bar",
+        "Hint": "Put this bar where Foundry's macro bar goes and hide the macro bar while this bar is showing. Number keys 1-0 then use this bar's first ten buttons. Foundry's macro bar comes back whenever there's no character to show. On by default from Foundry v14. Reloads Foundry."
+      },
+      "fadeMode": {
+        "Name": "Fade the bar",
+        "Hint": "Off keeps the bar on screen. 'With Foundry's interface' fades it when the rest of Foundry's interface fades (Foundry v13 and later). 'When the mouse is away' fades it whenever the mouse isn't over it."
+      },
+      "fadeOpacity": {
+        "Name": "Faded strength",
+        "Hint": "How visible the bar stays when faded with 'When the mouse is away': 0 is invisible, 1 doesn't fade."
       },
       "lockBar": {
         "Name": "Lock the bar",
@@ -103,6 +111,11 @@
       "repeat": "Tile",
       "round": "Tile to fit",
       "space": "Tile with gaps"
+    },
+    "Fade": {
+      "off": "Off (always shown)",
+      "foundry": "With Foundry's interface",
+      "hover": "When the mouse is away"
     },
     "Bar": {
       "hp": "Health",

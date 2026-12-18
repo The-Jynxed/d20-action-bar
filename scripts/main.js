@@ -31,13 +31,21 @@ Hooks.once("init", () => {
     restricted: true,
   });
 
-  // One keybinding per slot, with no keys assigned, so nothing clashes with Foundry's own 1-0 macro bar.
-  // Assign keys under Configure Controls.
+  // One keybinding per slot. When this bar replaces the macro bar, buttons 1-10 take the number keys 1-0 the
+  // macro bar used. They run first, and only while the bar is showing; with no character on the bar the keys
+  // fall through to Foundry's macros as usual. Otherwise no keys are assigned. Change them under Configure Controls.
+  const replacing = game.settings.get(MODULE_ID, "replaceHotbar");
+  const DIGITS = ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Digit8", "Digit9", "Digit0"];
   for (let i = 0; i < MAX_SLOTS; i++) {
     game.keybindings.register(MODULE_ID, `slot${i + 1}`, {
       name: t("Keys.slot", { n: i + 1 }),
-      editable: [],
-      onDown: () => { bar.useSlot(i, null); return true; },
+      editable: replacing && DIGITS[i] ? [{ key: DIGITS[i] }] : [],
+      precedence: CONST.KEYBINDING_PRECEDENCE.PRIORITY,
+      onDown: () => {
+        if (!bar.actor) return false;
+        bar.useSlot(i, null);
+        return true;
+      },
     });
   }
 
@@ -65,3 +73,5 @@ for (const h of ["createItem", "updateItem", "deleteItem"]) {
 }
 Hooks.on("updateUser", user => { if (user.isSelf) refresh(); });
 Hooks.on("updateMacro", refresh);
+// When Foundry redraws its macro bar, put this bar back in its place.
+Hooks.on("renderHotbar", refresh);

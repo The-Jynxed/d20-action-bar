@@ -1,7 +1,7 @@
 {
   "id": "d20-action-bar",
   "title": "RPG Action Bar (PF1 / 3.5)",
-  "description": "A video-game style bar at the bottom of the screen: health, vigor, spell and resource bars, plus drag-and-drop ability buttons for Pathfinder 1e (and D&D 3.5 through the D35E system). The frame is drawn from 9-slice art you can replace.",
+  "description": "A video-game style bar that takes the place of Foundry's macro bar: health, vigor, spell and resource bars, plus drag-and-drop ability buttons for Pathfinder 1e (and D&D 3.5 through the D35E system). It can fade with Foundry's interface, and its frame is drawn from 9-slice art you can replace.",
   "version": "0.1.0",
   "authors": [
     {

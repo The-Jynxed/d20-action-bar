@@ -35,7 +35,6 @@ export function applyArt() {
     const v = setting(k);
     set(k.replace("Fill", "-fill"), v ? url(v) : "none");
   }
-  document.body.classList.toggle("d20ab-hide-hotbar", !!setting("hideCoreHotbar"));
 }
 
 export { MODULE_ID };
