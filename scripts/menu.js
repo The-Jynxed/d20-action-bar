@@ -67,7 +67,7 @@ const GROUPS = {
       const all = actor ? getAdapter()?.bars(actor) ?? [] : [];
       if (!all.length) return [`<p class="note">${escape(t(actor ? "Ui.noBars" : "Panel.noCharacter"))}</p>`];
       const keys = bar.getBarKeys(actor);
-      const chosen = keys ?? all.filter(b => b.kind !== "resource").map(b => b.key);
+      const chosen = keys ?? bar.autoBars(all).map(b => b.key);
       return [
         `<p class="note">${escape(t("Panel.barsFor", { name: actor.name }))}</p>`,
         ...all.map(b => `<label class="row"><input type="checkbox" data-bar="${escape(b.key)}" ${chosen.includes(b.key) ? "checked" : ""}><span>${escape(b.label)} <small>${b.value} / ${b.max}</small></span></label>`),
@@ -83,7 +83,7 @@ const GROUPS = {
       slider("slotSize", 28, 96, 2, "px"),
       slider("scale", 0.5, 2, 0.05, "%"),
       setting("showOrbs") ? slider("orbSize", 64, 220, 4, "px") : "",
-      setting("secondBar") === "off" ? "" : `<h4>${label("smallBar")}</h4>${slider("secondSlots", 1, 12, 1)}${slider("secondScale", 0.4, 1.5, 0.05, "%")}`,
+      setting("secondBar") === "off" ? "" : `<h4>${label("smallBar")}</h4>${slider("secondSlots", 1, 12, 1)}${slider("secondScale", 0.4, 1.5, 0.01, "%")}`,
       `<div class="buttons">${button("recenter", t("Panel.recenter"))}</div>`,
     ],
   },

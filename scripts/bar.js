@@ -215,11 +215,17 @@ export class ActionBar {
     this.el.style.setProperty("--d20ab-fade-opacity", String(setting("fadeOpacity")));
   }
 
+  /** What shows until the player picks: health and every set of spells. The small bar only has room for the first two. */
+  autoBars(all) {
+    const bars = all.filter(b => b.kind !== "resource");
+    return this.above ? bars.slice(0, 2) : bars;
+  }
+
   _renderBars(adapter, actor) {
     const container = this.el.querySelector(".d20ab-bars");
     const all = adapter.bars(actor);
     const chosen = this.getBarKeys(actor);
-    const bars = chosen ? chosen.map(k => all.find(b => b.key === k)).filter(Boolean) : all.filter(b => b.kind !== "resource");
+    const bars = chosen ? chosen.map(k => all.find(b => b.key === k)).filter(Boolean) : this.autoBars(all);
 
     const tooltip = b => {
       const tip = [`<strong>${escape(b.label)}</strong>`, `${b.value} / ${b.max}`];

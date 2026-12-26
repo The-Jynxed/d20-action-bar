@@ -31,6 +31,7 @@ export function applyArt() {
   set("frame-img", url(setting("frameImage")));
   set("frame-slice", parseSlice(setting("frameSlice")).join(" "));
   set("frame-width", `${setting("frameWidth")}px`);
+  set("frame-width-small", `${setting("frameWidth") / 2}px`); // the second bar
   set("frame-repeat", setting("frameRepeat"));
   set("bg-img", url(setting("backgroundImage")));
   const tile = setting("backgroundTile");

@@ -80,7 +80,8 @@ export function registerSettings(onArtChange, onLayoutChange, onToggle) {
     choices: { off: t("Second.off"), minion: t("Second.minion"), two: t("Second.two") },
   });
   client("secondSlots", Number, 10, { range: { min: 1, max: 12, step: 1 } });
-  client("secondScale", Number, 0.75, { range: { min: 0.4, max: 1.5, step: 0.05 } });
+  // Two thirds of the main bar's buttons, like WoW's pet bar (30 against 45).
+  client("secondScale", Number, 0.67, { range: { min: 0.4, max: 1.5, step: 0.01 } });
   client("slotCount", Number, 12, { range: { min: 1, max: MAX_SLOTS, step: 1 } });
   client("slotsPerRow", Number, 12, { range: { min: 1, max: MAX_SLOTS, step: 1 } });
   client("slotSize", Number, 48, { range: { min: 28, max: 96, step: 2 } });
