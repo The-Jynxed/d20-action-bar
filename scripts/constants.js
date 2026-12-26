@@ -1,6 +1,6 @@
 // Shared constants and small helpers.
 export const MODULE_ID = "d20-action-bar";
-export const ART = `modules/${MODULE_ID}/assets/placeholder`;
+export const ART = `modules/${MODULE_ID}/assets/default`;
 
 /** Highest number of action slots the settings allow. Keybindings are registered for this many. */
 export const MAX_SLOTS = 24;

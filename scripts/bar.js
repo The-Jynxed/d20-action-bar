@@ -2,6 +2,7 @@
 // It is plain HTML (not a Foundry window), so it works the same on Foundry v12, v13 and v14.
 import { MODULE_ID, MAX_SLOTS, t, setting, currentActor, actorKey, escape } from "./constants.js";
 import { getAdapter } from "./adapters.js";
+import { orbSvg } from "./orb.js";
 
 const DRAG_TYPE = "d20ab-slot";
 
@@ -90,16 +91,20 @@ export class ActionBar {
     el.className = "d20ab";
     el.innerHTML = `
       <div class="d20ab-handle" data-tooltip="${escape(t("Ui.handle"))}"><i class="fas fa-grip-lines"></i></div>
-      <div class="d20ab-inner">
-        <div class="d20ab-top">
-          <div class="d20ab-portrait"><img alt=""></div>
-          <div class="d20ab-status">
-            <div class="d20ab-name"></div>
-            <div class="d20ab-bars"></div>
+      <div class="d20ab-row">
+        <div class="d20ab-orb left" hidden></div>
+        <div class="d20ab-inner">
+          <div class="d20ab-top">
+            <div class="d20ab-portrait"><img alt=""></div>
+            <div class="d20ab-status">
+              <div class="d20ab-name"></div>
+              <div class="d20ab-bars"></div>
+            </div>
+            <a class="d20ab-config" data-tooltip="${escape(t("Ui.configBars"))}"><i class="fas fa-sliders"></i></a>
           </div>
-          <a class="d20ab-config" data-tooltip="${escape(t("Ui.configBars"))}"><i class="fas fa-sliders"></i></a>
+          <div class="d20ab-slots"></div>
         </div>
-        <div class="d20ab-slots"></div>
+        <div class="d20ab-orb right" hidden></div>
       </div>`;
     // Where it goes on the page is decided by _mount().
 
@@ -119,6 +124,7 @@ export class ActionBar {
     el.style.setProperty("--d20ab-slot-size", `${size}px`);
     el.style.setProperty("--d20ab-per-row", Math.min(setting("slotsPerRow"), setting("slotCount")));
     el.style.setProperty("--d20ab-scale", setting("scale"));
+    el.style.setProperty("--d20ab-orb-size", `${setting("orbSize")}px`);
     const pos = setting("position") ?? {};
     if (Number.isFinite(pos.left) && Number.isFinite(pos.top)) {
       el.classList.add("placed");
@@ -180,24 +186,51 @@ export class ActionBar {
     const chosen = this.getBarKeys(actor);
     const bars = chosen ? chosen.map(k => all.find(b => b.key === k)).filter(Boolean) : all.filter(b => b.kind !== "resource");
 
-    container.innerHTML = bars.map(b => {
+    const tooltip = b => {
+      const tip = [`<strong>${escape(b.label)}</strong>`, `${b.value} / ${b.max}`];
+      if (b.temp) tip.push(t("Bar.tempTip", { n: b.temp }));
+      if (b.nonlethal) tip.push(t("Bar.nlTip", { n: b.nonlethal }));
+      if (b.detail) tip.push(b.detail);
+      return tip.join("<br>");
+    };
+
+    // Spheres: the first health bar goes on the left and the first spell bar on the right. The rest stay straight.
+    const left = setting("showOrbs") ? bars.find(b => b.kind === "hp") : null;
+    const right = setting("showOrbs") ? bars.find(b => b.kind === "spell") : null;
+    this._renderOrb("left", left, "orbHealth", "#c4281f", tooltip);
+    this._renderOrb("right", right, "orbMana", "#2558c6", tooltip);
+
+    container.innerHTML = bars.filter(b => b !== left && b !== right).map(b => {
       const max = Math.max(b.max, 1);
       const pct = v => `${Math.max(0, Math.min(100, (v / max) * 100))}%`;
       let text = `${b.value} / ${b.max}`;
       if (b.temp) text += ` <span class="temp">+${b.temp}</span>`;
       if (b.nonlethal) text += ` <span class="nl">(${b.nonlethal} NL)</span>`;
-      const tip = [`<strong>${escape(b.label)}</strong>`, `${b.value} / ${b.max}`];
-      if (b.temp) tip.push(t("Bar.tempTip", { n: b.temp }));
-      if (b.nonlethal) tip.push(t("Bar.nlTip", { n: b.nonlethal }));
-      if (b.detail) tip.push(b.detail);
       return `
-        <div class="d20ab-bar kind-${b.kind}${b.value <= 0 ? " empty" : ""}" data-key="${escape(b.key)}" data-tooltip="${escape(tip.join("<br>"))}">
+        <div class="d20ab-bar kind-${b.kind}${b.value <= 0 ? " empty" : ""}" data-key="${escape(b.key)}" data-tooltip="${escape(tooltip(b))}">
           <div class="fill" style="width:${pct(b.value)}"></div>
           ${b.temp ? `<div class="fill temp" style="width:${pct(b.temp)}"></div>` : ""}
           ${b.nonlethal ? `<div class="fill nonlethal" style="width:${pct(b.nonlethal)}"></div>` : ""}
           <div class="label"><span class="name">${escape(b.label)}</span><span class="nums">${text}</span></div>
         </div>`;
     }).join("");
+  }
+
+  /** One glass sphere, or nothing if there is no bar for that side. */
+  _renderOrb(side, b, fillKey, color, tooltip) {
+    const el = this.el.querySelector(`.d20ab-orb.${side}`);
+    el.hidden = !b;
+    if (!b) {
+      el.innerHTML = "";
+      return;
+    }
+    el.classList.toggle("empty", b.value <= 0);
+    el.dataset.key = b.key;
+    el.dataset.tooltip = tooltip(b);
+    const art = { back: setting("orbBack"), fill: setting(fillKey), glass: setting("orbGlass"), ring: setting("orbRing") };
+    el.innerHTML = `
+      ${orbSvg({ uid: `d20ab-orb-${side}`, value: b.value, max: b.max, temp: b.temp, nonlethal: b.nonlethal, color, art })}
+      <div class="orb-label"><b>${b.value}</b><span>/ ${b.max}</span>${b.temp ? `<span class="temp">+${b.temp}</span>` : ""}${b.nonlethal ? `<span class="nl">${b.nonlethal} NL</span>` : ""}</div>`;
   }
 
   _renderSlots(adapter, actor) {

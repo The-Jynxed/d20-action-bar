@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="200" height="200" viewBox="0 0 200 200">
+  <title>Sphere, layer 4 of 4: gold ring</title>
+  <g id="outline" inkscape:groupmode="layer" inkscape:label="outline">
+    <path d="M2,100 a98,98 0 1 1 196,0 a98,98 0 1 1 -196,0 Z M19,100 a81,81 0 1 0 162,0 a81,81 0 1 0 -162,0 Z" fill="#241107" id="outline-ring"/>
+  </g>
+  <g id="gold-ring" inkscape:groupmode="layer" inkscape:label="gold-ring">
+    <path d="M4.299999999999997,100 a95.7,95.7 0 1 1 191.4,0 a95.7,95.7 0 1 1 -191.4,0 Z M16.200000000000003,100 a83.8,83.8 0 1 0 167.6,0 a83.8,83.8 0 1 0 -167.6,0 Z" fill="#D99E35" id="gold-base"/>
+    <path d="M19.91,152.01 A95.5,95.5 0 0 1 23.73,42.53 L26.92,44.93 A91.5,91.5 0 0 0 23.26,149.83 Z" fill="#F6CF6A" id="gold-outer-1"/>
+    <path d="M23.73,42.53 A95.5,95.5 0 0 1 72.08,8.67 L73.25,12.5 A91.5,91.5 0 0 0 26.92,44.93 Z" fill="#FFF0B8" id="gold-outer-2"/>
+    <path d="M72.08,8.67 A95.5,95.5 0 0 1 127.92,8.67 L126.75,12.5 A91.5,91.5 0 0 0 73.25,12.5 Z" fill="#F6CF6A" id="gold-outer-3"/>
+    <path d="M127.92,8.67 A95.5,95.5 0 0 1 178.23,45.22 L174.95,47.52 A91.5,91.5 0 0 0 126.75,12.5 Z" fill="#D99E35" id="gold-outer-4"/>
+    <path d="M178.23,45.22 A95.5,95.5 0 0 1 154.78,178.23 L152.48,174.95 A91.5,91.5 0 0 0 174.95,47.52 Z" fill="#6B3E12" id="gold-outer-5"/>
+    <path d="M154.78,178.23 A95.5,95.5 0 0 1 83.42,194.05 L84.11,190.11 A91.5,91.5 0 0 0 152.48,174.95 Z" fill="#A56A1E" id="gold-outer-6"/>
+    <path d="M83.42,194.05 A95.5,95.5 0 0 1 45.22,178.23 L47.52,174.95 A91.5,91.5 0 0 0 84.11,190.11 Z" fill="#D99E35" id="gold-outer-7"/>
+    <path d="M45.22,178.23 A95.5,95.5 0 0 1 19.91,152.01 L23.26,149.83 A91.5,91.5 0 0 0 47.52,174.95 Z" fill="#F6CF6A" id="gold-outer-8"/>
+    <path d="M11.52,123.71 A91.6,91.6 0 0 1 92.02,8.75 L92.37,12.83 A87.5,87.5 0 0 0 15.48,122.65 Z" fill="#F6CF6A" id="gold-face-1"/>
+    <path d="M92.02,8.75 A91.6,91.6 0 0 1 188.48,76.29 L184.52,77.35 A87.5,87.5 0 0 0 92.37,12.83 Z" fill="#D99E35" id="gold-face-2"/>
+    <path d="M188.48,76.29 A91.6,91.6 0 0 1 123.71,188.48 L122.65,184.52 A87.5,87.5 0 0 0 184.52,77.35 Z" fill="#D99E35" id="gold-face-3"/>
+    <path d="M123.71,188.48 A91.6,91.6 0 0 1 11.52,123.71 L15.48,122.65 A87.5,87.5 0 0 0 122.65,184.52 Z" fill="#F6CF6A" id="gold-face-4"/>
+    <path d="M28.24,150.25 A87.6,87.6 0 0 1 49.75,28.24 L51.82,31.19 A84,84 0 0 0 31.19,148.18 Z" fill="#6B3E12" id="gold-inner-1"/>
+    <path d="M49.75,28.24 A87.6,87.6 0 0 1 107.63,12.73 L107.32,16.32 A84,84 0 0 0 51.82,31.19 Z" fill="#A56A1E" id="gold-inner-2"/>
+    <path d="M107.63,12.73 A87.6,87.6 0 0 1 156.31,32.89 L153.99,35.65 A84,84 0 0 0 107.32,16.32 Z" fill="#D99E35" id="gold-inner-3"/>
+    <path d="M156.31,32.89 A87.6,87.6 0 0 1 182.32,70.04 L178.93,71.27 A84,84 0 0 0 153.99,35.65 Z" fill="#F6CF6A" id="gold-inner-4"/>
+    <path d="M182.32,70.04 A87.6,87.6 0 0 1 175.86,143.8 L172.75,142 A84,84 0 0 0 178.93,71.27 Z" fill="#FFF0B8" id="gold-inner-5"/>
+    <path d="M175.86,143.8 A87.6,87.6 0 0 1 129.96,182.32 L128.73,178.93 A84,84 0 0 0 172.75,142 Z" fill="#F6CF6A" id="gold-inner-6"/>
+    <path d="M129.96,182.32 A87.6,87.6 0 0 1 77.33,184.62 L78.26,181.14 A84,84 0 0 0 128.73,178.93 Z" fill="#D99E35" id="gold-inner-7"/>
+    <path d="M77.33,184.62 A87.6,87.6 0 0 1 28.24,150.25 L31.19,148.18 A84,84 0 0 0 78.26,181.14 Z" fill="#A56A1E" id="gold-inner-8"/>
+  </g>
+  <g id="ring-studs" inkscape:groupmode="layer" inkscape:label="ring-studs">
+    <g id="stud-top"><polygon points="100,0.5 110.5,11 100,21.5 89.5,11" fill="#241107"/><polygon points="100,2.5 108.5,11 100,19.5 91.5,11" fill="#D99E35"/><polygon points="91.5,11 100,2.5 100,7.43 96.43,11" fill="#FFF0B8"/><polygon points="100,2.5 108.5,11 103.57,11 100,7.43" fill="#F6CF6A"/><polygon points="91.5,11 96.43,11 100,14.57 100,19.5" fill="#D99E35"/><polygon points="100,19.5 100,14.57 103.57,11 108.5,11" fill="#6B3E12"/><polygon points="100,7.43 103.57,11 100,14.57 96.43,11" fill="#F6CF6A" stroke="#F6CF6A" stroke-width="0.6" stroke-linejoin="round"/><polygon points="100,7.43 103.57,11 96.43,11" fill="#FFF0B8"/></g>
+    <g id="stud-right"><polygon points="189,89.5 199.5,100 189,110.5 178.5,100" fill="#241107"/><polygon points="189,91.5 197.5,100 189,108.5 180.5,100" fill="#D99E35"/><polygon points="180.5,100 189,91.5 189,96.43 185.43,100" fill="#FFF0B8"/><polygon points="189,91.5 197.5,100 192.57,100 189,96.43" fill="#F6CF6A"/><polygon points="180.5,100 185.43,100 189,103.57 189,108.5" fill="#D99E35"/><polygon points="189,108.5 189,103.57 192.57,100 197.5,100" fill="#6B3E12"/><polygon points="189,96.43 192.57,100 189,103.57 185.43,100" fill="#F6CF6A" stroke="#F6CF6A" stroke-width="0.6" stroke-linejoin="round"/><polygon points="189,96.43 192.57,100 185.43,100" fill="#FFF0B8"/></g>
+    <g id="stud-bottom"><polygon points="100,178.5 110.5,189 100,199.5 89.5,189" fill="#241107"/><polygon points="100,180.5 108.5,189 100,197.5 91.5,189" fill="#D99E35"/><polygon points="91.5,189 100,180.5 100,185.43 96.43,189" fill="#FFF0B8"/><polygon points="100,180.5 108.5,189 103.57,189 100,185.43" fill="#F6CF6A"/><polygon points="91.5,189 96.43,189 100,192.57 100,197.5" fill="#D99E35"/><polygon points="100,197.5 100,192.57 103.57,189 108.5,189" fill="#6B3E12"/><polygon points="100,185.43 103.57,189 100,192.57 96.43,189" fill="#F6CF6A" stroke="#F6CF6A" stroke-width="0.6" stroke-linejoin="round"/><polygon points="100,185.43 103.57,189 96.43,189" fill="#FFF0B8"/></g>
+    <g id="stud-left"><polygon points="11,89.5 21.5,100 11,110.5 0.5,100" fill="#241107"/><polygon points="11,91.5 19.5,100 11,108.5 2.5,100" fill="#D99E35"/><polygon points="2.5,100 11,91.5 11,96.43 7.43,100" fill="#FFF0B8"/><polygon points="11,91.5 19.5,100 14.57,100 11,96.43" fill="#F6CF6A"/><polygon points="2.5,100 7.43,100 11,103.57 11,108.5" fill="#D99E35"/><polygon points="11,108.5 11,103.57 14.57,100 19.5,100" fill="#6B3E12"/><polygon points="11,96.43 14.57,100 11,103.57 7.43,100" fill="#F6CF6A" stroke="#F6CF6A" stroke-width="0.6" stroke-linejoin="round"/><polygon points="11,96.43 14.57,100 7.43,100" fill="#FFF0B8"/></g>
+  </g>
+</svg>

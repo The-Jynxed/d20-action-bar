@@ -10,7 +10,19 @@ export function parseSlice(value) {
   return [a, b, c, d];
 }
 
-const url = path => (path ? `url("${encodeURI(path).replace(/"/g, "%22")}")` : "none");
+/**
+ * CSS url() with the full address. A relative address stored in a CSS variable is looked up from the stylesheet's
+ * folder, not from Foundry's page, so "modules/..." would not be found. URL() also leaves %20 alone.
+ */
+export function cssUrl(path) {
+  if (!path) return "none";
+  try {
+    return `url("${new URL(path, document.baseURI).href.replace(/"/g, "%22")}")`;
+  } catch (err) {
+    return "none";
+  }
+}
+const url = cssUrl;
 
 export function applyArt() {
   const root = document.documentElement.style;
@@ -26,6 +38,8 @@ export function applyArt() {
 
   set("slot-border", url(setting("slotBorder")));
   set("slot-inset", `${setting("slotInset")}px`);
+
+  set("portrait-ring", url(setting("portraitRing")));
 
   set("bar-img", url(setting("barImage")));
   set("bar-slice", parseSlice(setting("barSlice")).join(" "));

@@ -13,6 +13,7 @@
   color: #f3e6c4;
   font-family: var(--font-primary, "Signika", sans-serif);
   user-select: none;
+  width: max-content;
 }
 /* Replacing the macro bar: hidden only while this bar is on screen (the class is removed when it isn't). */
 body.d20ab-replacing #hotbar { display: none !important; }
@@ -46,14 +47,36 @@ body.d20ab-replacing #d20ab:not(.placed):not(.docked) { bottom: 8px; }
   transition-delay: 0s;
 }
 
+/* ---- Glass spheres: they sit over the ends of the frame and never cover what is inside it ---- */
+#d20ab .d20ab-row { display: flex; align-items: center; justify-content: center; }
+#d20ab .d20ab-inner { flex: 0 0 auto; width: max-content; }
+#d20ab .d20ab-orb {
+  position: relative; z-index: 1; flex: 0 0 auto;
+  width: var(--d20ab-orb-size, 144px); height: var(--d20ab-orb-size, 144px);
+}
+#d20ab .d20ab-orb[hidden] { display: none; }
+#d20ab .d20ab-orb.left { margin-right: calc(var(--d20ab-frame-width, 28px) * -0.75); }
+#d20ab .d20ab-orb.right { margin-left: calc(var(--d20ab-frame-width, 28px) * -0.75); }
+#d20ab .d20ab-orb svg { display: block; width: 100%; height: 100%; }
+#d20ab .d20ab-orb .orb-label {
+  position: absolute; inset: 0; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: calc(var(--d20ab-orb-size, 144px) * 0.1); line-height: 1.1; color: #fff;
+  text-shadow: 0 0 3px #000, 0 0 3px #000, 0 1px 1px #000;
+}
+#d20ab .d20ab-orb .orb-label b { font-size: 2.1em; line-height: 1; }
+#d20ab .d20ab-orb .orb-label .temp { color: #ffe68a; }
+#d20ab .d20ab-orb .orb-label .nl { color: #c8c8ff; }
+#d20ab .d20ab-orb.empty .orb-label b { color: #ff9b8f; }
+
 /* ---- The frame: one image, sliced by the browser into 9 pieces ---- */
 #d20ab .d20ab-inner {
   border-style: solid;
-  border-width: var(--d20ab-frame-width, 24px);
+  border-width: var(--d20ab-frame-width, 28px);
   border-image-source: var(--d20ab-frame-img);
-  border-image-slice: var(--d20ab-frame-slice, 32);
-  border-image-width: var(--d20ab-frame-width, 24px);
-  border-image-repeat: var(--d20ab-frame-repeat, round);
+  border-image-slice: var(--d20ab-frame-slice, 72);
+  border-image-width: var(--d20ab-frame-width, 28px);
+  border-image-repeat: var(--d20ab-frame-repeat, stretch);
   background-image: var(--d20ab-bg-img);
   background-size: var(--d20ab-bg-size, auto);
   background-repeat: repeat;
@@ -79,12 +102,15 @@ body.d20ab-replacing #d20ab:not(.placed):not(.docked) { bottom: 8px; }
 #d20ab.locked .d20ab-handle { display: none; }
 
 #d20ab .d20ab-top { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
-#d20ab .d20ab-portrait { flex: 0 0 auto; cursor: pointer; }
+#d20ab .d20ab-portrait { position: relative; flex: 0 0 auto; width: 60px; height: 60px; cursor: pointer; }
+#d20ab .d20ab-portrait::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: var(--d20ab-portrait-ring, none) center / 100% 100% no-repeat;
+}
 #d20ab .d20ab-portrait[hidden] { display: none; }
 #d20ab .d20ab-portrait img {
-  width: 56px; height: 56px; object-fit: cover; object-position: top;
-  border: 2px solid #c9a24a; border-radius: 50%;
-  box-shadow: 0 0 0 2px #2a1a0c, 0 2px 6px rgba(0, 0, 0, 0.6);
+  position: absolute; inset: 4px; width: 52px; height: 52px; object-fit: cover; object-position: top;
+  border: none; border-radius: 50%;
   background: #000;
 }
 #d20ab .d20ab-status { flex: 1 1 auto; min-width: 220px; }
@@ -100,7 +126,7 @@ body.d20ab-replacing #d20ab:not(.placed):not(.docked) { bottom: 8px; }
   border-style: solid;
   border-width: var(--d20ab-bar-width, 4px);
   border-image-source: var(--d20ab-bar-img);
-  border-image-slice: var(--d20ab-bar-slice, 8);
+  border-image-slice: var(--d20ab-bar-slice, 16);
   border-image-width: var(--d20ab-bar-width, 4px);
   border-image-repeat: stretch;
   background: rgba(10, 6, 3, 0.85);
@@ -136,6 +162,7 @@ body.d20ab-replacing #d20ab:not(.placed):not(.docked) { bottom: 8px; }
   grid-template-columns: repeat(var(--d20ab-per-row), var(--d20ab-slot-size));
   gap: 4px;
   justify-content: center;
+  min-width: calc(var(--d20ab-per-row) * (var(--d20ab-slot-size) + 4px) - 4px); /* the frame always fits a full row */
 }
 #d20ab .d20ab-slot {
   position: relative;

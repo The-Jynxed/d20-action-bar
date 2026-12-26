@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="96" height="48" viewBox="0 0 96 48">
+  <title>Frame for a straight bar, 9-slice (cut lines 16 from each edge)</title>
+  <g id="outline" inkscape:groupmode="layer" inkscape:label="outline">
+    <path d="M0,0 L96,0 L96,48 L0,48 Z M16,32 L80,32 L80,16 L16,16 Z" fill="#241107" id="outline-ring"/>
+  </g>
+  <g id="gold-border" inkscape:groupmode="layer" inkscape:label="gold-border">
+    <polygon points="3,3 93,3 89,7 7,7" fill="#FFF0B8" id="gold-outer-top" stroke="#FFF0B8" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="93,3 93,45 89,41 89,7" fill="#A56A1E" id="gold-outer-right" stroke="#A56A1E" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="93,45 3,45 7,41 89,41" fill="#6B3E12" id="gold-outer-bottom" stroke="#6B3E12" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="3,45 3,3 7,7 7,41" fill="#F6CF6A" id="gold-outer-left" stroke="#F6CF6A" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="7,7 89,7 84,12 12,12" fill="#D99E35" id="gold-inner-top" stroke="#D99E35" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="89,7 89,41 84,36 84,12" fill="#F6CF6A" id="gold-inner-right" stroke="#F6CF6A" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="89,41 7,41 12,36 84,36" fill="#F6CF6A" id="gold-inner-bottom" stroke="#F6CF6A" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="7,41 7,7 12,12 12,36" fill="#D99E35" id="gold-inner-left" stroke="#D99E35" stroke-width="0.6" stroke-linejoin="round"/>
+  </g>
+</svg>

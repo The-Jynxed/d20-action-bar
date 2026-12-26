@@ -47,15 +47,39 @@
       },
       "hpFill": {
         "Name": "Health fill texture",
-        "Hint": "Optional image tiled across the health bar's fill. Leave blank for the red gradient."
+        "Hint": "Image repeated along the straight health bar's fill, used when health isn't a sphere. Blank uses a red gradient."
       },
       "spellFill": {
         "Name": "Spell fill texture",
-        "Hint": "Optional image for spell and power point bars. Blank uses the blue gradient."
+        "Hint": "Image for straight spell and power point bars. Blank uses the blue gradient."
       },
       "resourceFill": {
         "Name": "Resource fill texture",
-        "Hint": "Optional image for other resource bars (ki, rage, channel and so on). Blank uses the gold gradient."
+        "Hint": "Image for other resource bars (ki, rage, channel and so on). Blank uses the gold gradient."
+      },
+      "orbBack": {
+        "Name": "Sphere: empty glass",
+        "Hint": "Square picture (SVG, or PNG with a see-through background) drawn at the bottom of both spheres. It shows where the liquid has run out."
+      },
+      "orbHealth": {
+        "Name": "Sphere: health liquid",
+        "Hint": "Square picture of a full sphere of health. The bar hides the top part as health drops, so draw it full. Blank uses plain red."
+      },
+      "orbMana": {
+        "Name": "Sphere: mana liquid",
+        "Hint": "Square picture of a full sphere of mana, used for spells and spell points. Draw it full. Blank uses plain blue."
+      },
+      "orbGlass": {
+        "Name": "Sphere: glass highlight",
+        "Hint": "Square see-through picture of the white shine. It stays on top of the liquid at every level."
+      },
+      "orbRing": {
+        "Name": "Sphere: ring",
+        "Hint": "Square picture of the ring around both spheres, with a see-through middle."
+      },
+      "portraitRing": {
+        "Name": "Portrait ring",
+        "Hint": "Square picture of the ring around the portrait, with a see-through middle."
       },
       "enabled": {
         "Name": "Show the action bar",
@@ -76,6 +100,14 @@
       "scale": {
         "Name": "Overall size",
         "Hint": "Scales the whole bar up or down."
+      },
+      "showOrbs": {
+        "Name": "Health and mana as spheres",
+        "Hint": "Show health and the first set of spells as glass spheres at the ends of the bar. Off shows them as straight bars."
+      },
+      "orbSize": {
+        "Name": "Sphere size",
+        "Hint": "Width of each sphere in pixels."
       },
       "showPortrait": {
         "Name": "Show portrait",

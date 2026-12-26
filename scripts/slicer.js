@@ -2,7 +2,7 @@
 // and watch the frame redraw at two sizes. Saving stores the numbers; nothing is cut or exported,
 // because the browser slices the image itself (CSS border-image) every time the bar is drawn.
 import { MODULE_ID, t, setting, escape, FilePickerClass } from "./constants.js";
-import { parseSlice } from "./art.js";
+import { parseSlice, cssUrl } from "./art.js";
 
 const TARGETS = {
   frame: { image: "frameImage", slice: "frameSlice", width: "frameWidth", repeat: "frameRepeat" },
@@ -136,7 +136,7 @@ function wire(root, state) {
     for (const p of previews) {
       p.style.borderStyle = "solid";
       p.style.borderWidth = `${Number(state.width) || 0}px`;
-      p.style.borderImageSource = `url("${encodeURI(state.image)}")`;
+      p.style.borderImageSource = cssUrl(state.image);
       p.style.borderImageSlice = `${state.slice.join(" ")} fill`;
       p.style.borderImageRepeat = state.repeat;
     }

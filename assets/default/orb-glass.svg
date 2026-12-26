@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="200" height="200" viewBox="0 0 200 200">
+  <title>Sphere, layer 3 of 4: white highlight and rim shade</title>
+  <g id="glass-shade" inkscape:groupmode="layer" inkscape:label="glass-shade">
+    <path d="M100,17.5 A82.5,82.5 0 0 1 100,182.5 L100,177 A77,77 0 0 0 100,23 Z M100,182.5 A82.5,82.5 0 0 1 100,17.5 L100,23 A77,77 0 0 0 100,177 Z" fill="#000000" fill-opacity="0.28"/>
+  </g>
+  <g id="white-highlight" inkscape:groupmode="layer" inkscape:label="white-highlight">
+    <path d="M29.39,92.58 A71,71 0 0 1 119.57,31.75 A125.83,125.83 0 0 0 29.39,92.58 Z" fill="#FFFFFF" fill-opacity="0.92"/>
+    <ellipse cx="131" cy="40.5" rx="6.5" ry="4.2" transform="rotate(30 131 40.5)" fill="#FFFFFF" fill-opacity="0.92"/>
+    <path d="M167.53,121.94 A71,71 0 0 1 107.42,170.61 A119.06,119.06 0 0 0 167.53,121.94 Z" fill="#FFFFFF" fill-opacity="0.5"/>
+  </g>
+</svg>

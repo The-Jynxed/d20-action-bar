@@ -24,27 +24,36 @@ export function registerSettings(onArtChange, onLayoutChange) {
   };
 
   // Main panel frame: one 9-slice image (corners, edges, middle in a single picture).
-  image("frameImage", `${ART}/frame-9slice.png`);
+  image("frameImage", `${ART}/frame-9slice.svg`);
   // Slice insets in pixels of the source image, CSS order: "top right bottom left" or one number for all.
-  art("frameSlice", "32", { type: String });
-  px("frameWidth", 24);
-  art("frameRepeat", "round", { type: String, choices: repeatChoices });
+  art("frameSlice", "72", { type: String });
+  px("frameWidth", 28);
+  art("frameRepeat", "stretch", { type: String, choices: repeatChoices });
   // Panel background: a seamless tile drawn behind everything inside the frame.
-  image("backgroundImage", `${ART}/wood-tile.png`);
-  px("backgroundTile", 128, 512);
+  image("backgroundImage", `${ART}/wood-tile.svg`);
+  px("backgroundTile", 384, 1024);
 
   // Icon border: drawn over each action button at full size. An SVG stays sharp at any size.
   image("slotBorder", `${ART}/slot-border.svg`);
-  px("slotInset", 4, 24);
+  px("slotInset", 5, 24);
   // Resource bar frame (9-slice, same idea as the panel frame).
-  image("barImage", `${ART}/bar-9slice.png`);
-  art("barSlice", "8", { type: String });
+  image("barImage", `${ART}/bar-9slice.svg`);
+  art("barSlice", "16", { type: String });
   px("barWidth", 4, 32);
 
   // Optional fill textures. Blank = built-in color gradient.
-  image("hpFill", "");
-  image("spellFill", "");
-  image("resourceFill", "");
+  image("hpFill", `${ART}/fill-health.svg`);
+  image("spellFill", `${ART}/fill-mana.svg`);
+  image("resourceFill", `${ART}/fill-resource.svg`);
+
+  // Glass spheres. Four square pictures stacked on each other; only the liquid is cut off at the current level.
+  image("orbBack", `${ART}/orb-back.svg`);
+  image("orbHealth", `${ART}/orb-health.svg`);
+  image("orbMana", `${ART}/orb-mana.svg`);
+  image("orbGlass", `${ART}/orb-glass.svg`);
+  image("orbRing", `${ART}/orb-ring.svg`);
+  // Ring drawn over the round portrait.
+  image("portraitRing", `${ART}/orb-ring.svg`);
 
   // ---- Client (per player) ----
   const client = (key, type, def, extra = {}) =>
@@ -64,6 +73,8 @@ export function registerSettings(onArtChange, onLayoutChange) {
   client("slotsPerRow", Number, 12, { range: { min: 1, max: MAX_SLOTS, step: 1 } });
   client("slotSize", Number, 48, { range: { min: 28, max: 96, step: 2 } });
   client("scale", Number, 1, { range: { min: 0.5, max: 2, step: 0.05 } });
+  client("showOrbs", Boolean, true);
+  client("orbSize", Number, 144, { range: { min: 64, max: 220, step: 4 } });
   client("showPortrait", Boolean, true);
   client("showNumbers", Boolean, true);
   // Take the macro bar's place. On by default from Foundry v14, where the bottom of the screen was redesigned.

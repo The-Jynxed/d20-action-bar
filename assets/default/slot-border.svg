@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="96" height="96" viewBox="0 0 96 96">
+  <title>Button border (middle is see-through)</title>
+  <g id="inner-shadow" inkscape:groupmode="layer" inkscape:label="inner-shadow">
+    <polygon points="11,11 85,11 85,17 17,17 17,85 11,85" fill="#000" fill-opacity="0.38"/>
+    <polygon points="85,17 85,85 17,85 17,82 82,82 82,17" fill="#FFF0B8" fill-opacity="0.16"/>
+  </g>
+  <g id="outline" inkscape:groupmode="layer" inkscape:label="outline">
+    <path d="M0,0 L96,0 L96,0 L96,96 L96,96 L0,96 L0,96 L0,0 Z M13,18 L13,78 L18,83 L78,83 L83,78 L83,18 L78,13 L18,13 Z" fill="#241107" id="outline-ring"/>
+  </g>
+  <g id="gold-border" inkscape:groupmode="layer" inkscape:label="gold-border">
+    <polygon points="6,2 90,2 87,5 9,5" fill="#FFF0B8" id="gold-outer-top" stroke="#FFF0B8" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="90,2 94,6 91,9 87,5" fill="#F6CF6A" id="gold-outer-tr" stroke="#F6CF6A" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="94,6 94,90 91,87 91,9" fill="#A56A1E" id="gold-outer-right" stroke="#A56A1E" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="94,90 90,94 87,91 91,87" fill="#6B3E12" id="gold-outer-br" stroke="#6B3E12" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="90,94 6,94 9,91 87,91" fill="#6B3E12" id="gold-outer-bottom" stroke="#6B3E12" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="6,94 2,90 5,87 9,91" fill="#D99E35" id="gold-outer-bl" stroke="#D99E35" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="2,90 2,6 5,9 5,87" fill="#F6CF6A" id="gold-outer-left" stroke="#F6CF6A" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="2,6 6,2 9,5 5,9" fill="#FFF0B8" id="gold-outer-tl" stroke="#FFF0B8" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="9,5 87,5 84,8 12,8" fill="#F6CF6A" id="gold-face-top" stroke="#F6CF6A" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="87,5 91,9 88,12 84,8" fill="#F6CF6A" id="gold-face-tr" stroke="#F6CF6A" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="91,9 91,87 88,84 88,12" fill="#D99E35" id="gold-face-right" stroke="#D99E35" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="91,87 87,91 84,88 88,84" fill="#D99E35" id="gold-face-br" stroke="#D99E35" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="87,91 9,91 12,88 84,88" fill="#D99E35" id="gold-face-bottom" stroke="#D99E35" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="9,91 5,87 8,84 12,88" fill="#F6CF6A" id="gold-face-bl" stroke="#F6CF6A" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="5,87 5,9 8,12 8,84" fill="#F6CF6A" id="gold-face-left" stroke="#F6CF6A" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="5,9 9,5 12,8 8,12" fill="#F6CF6A" id="gold-face-tl" stroke="#F6CF6A" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="12,8 84,8 81.5,10.5 14.5,10.5" fill="#A56A1E" id="gold-inner-top" stroke="#A56A1E" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="84,8 88,12 85.5,14.5 81.5,10.5" fill="#D99E35" id="gold-inner-tr" stroke="#D99E35" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="88,12 88,84 85.5,81.5 85.5,14.5" fill="#F6CF6A" id="gold-inner-right" stroke="#F6CF6A" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="88,84 84,88 81.5,85.5 85.5,81.5" fill="#FFF0B8" id="gold-inner-br" stroke="#FFF0B8" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="84,88 12,88 14.5,85.5 81.5,85.5" fill="#F6CF6A" id="gold-inner-bottom" stroke="#F6CF6A" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="12,88 8,84 10.5,81.5 14.5,85.5" fill="#F6CF6A" id="gold-inner-bl" stroke="#F6CF6A" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="8,84 8,12 10.5,14.5 10.5,81.5" fill="#A56A1E" id="gold-inner-left" stroke="#A56A1E" stroke-width="0.6" stroke-linejoin="round"/>
+    <polygon points="8,12 12,8 14.5,10.5 10.5,14.5" fill="#6B3E12" id="gold-inner-tl" stroke="#6B3E12" stroke-width="0.6" stroke-linejoin="round"/>
+  </g>
+  <g id="corners" inkscape:groupmode="layer" inkscape:label="corners">
+    <g id="corner-tl"><polygon points="0,0 25,0 0,25" fill="#241107"/><polygon points="2,2 20,2 11,11" fill="#FFF0B8"/><polygon points="2,2 2,20 11,11" fill="#F6CF6A"/></g>
+    <g id="corner-tr"><polygon points="96,0 71,0 96,25" fill="#241107"/><polygon points="94,2 76,2 85,11" fill="#F6CF6A"/><polygon points="94,2 94,20 85,11" fill="#A56A1E"/></g>
+    <g id="corner-br"><polygon points="96,96 71,96 96,71" fill="#241107"/><polygon points="94,94 76,94 85,85" fill="#D99E35"/><polygon points="94,94 94,76 85,85" fill="#6B3E12"/></g>
+    <g id="corner-bl"><polygon points="0,96 25,96 0,71" fill="#241107"/><polygon points="2,94 20,94 11,85" fill="#F6CF6A"/><polygon points="2,94 2,76 11,85" fill="#D99E35"/></g>
+  </g>
+</svg>
