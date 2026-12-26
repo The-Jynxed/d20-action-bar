@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.0
+- Each player can switch the bar on and off from the token tools, or with a key.
+- Pick a default character to show when no token is selected, or show nothing.
+- Optional second, smaller bar: Minion (your character stays on the main bar, whoever you select goes on the small one) or Two characters.
+- Optional jump to the character whose turn it is.
+- The sliders icon on the bar opens a menu with submenus for characters, bars, size, look and keys. Foundry's settings page is down to an on/off switch and a button for the menu. Settings you already changed carry over.
+- GM art window: a picture of every piece, with Choose and Reset for each.
+- New setting: Background under the frame, for frame pictures with see-through parts.
+- Fixed: the art was missing until the map finished loading.
+- Fixed: two buttons dropped in quick succession could lose the first one.
+- Key numbers and charges no longer hide under the button's corners.
+- Saving the bar picker without changing the ticks no longer fixes the choice of bars.
+
 ## 0.2.0
 - New default art: a wood plate with a gold border, a matching button border, and a repeating wood background, all SVG.
 - Health and mana (the first set of spells) can show as glass spheres with a liquid level. Straight bars are still there as an option.

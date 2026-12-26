@@ -36,6 +36,8 @@ export function applyArt() {
   const tile = setting("backgroundTile");
   set("bg-size", tile > 0 ? `${tile}px ${tile}px` : "auto");
 
+  set("bg-under", `${setting("backgroundUnder")}px`);
+
   set("slot-border", url(setting("slotBorder")));
   set("slot-inset", `${setting("slotInset")}px`);
 

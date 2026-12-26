@@ -1,32 +1,52 @@
-// The bar itself: one fixed element on the page, rebuilt whenever the shown actor changes.
+// A bar: one element on the page, rebuilt whenever the character it shows changes. There are two of them,
+// the main bar and an optional small second one.
 // It is plain HTML (not a Foundry window), so it works the same on Foundry v12, v13 and v14.
-import { MODULE_ID, MAX_SLOTS, t, setting, currentActor, actorKey, escape } from "./constants.js";
+import { MODULE_ID, MAX_SLOTS, t, setting, actorKey, escape } from "./constants.js";
 import { getAdapter } from "./adapters.js";
 import { orbSvg } from "./orb.js";
+import { openMenu } from "./menu.js";
 
 const DRAG_TYPE = "d20ab-slot";
 
+/** Button layouts still on their way to the server, so a second quick drop builds on the first one. */
+const pendingSlots = new Map();
+
 export class ActionBar {
-  constructor() {
+  /**
+   * @param {object} o
+   * @param {string} o.id              id of the bar's element on the page
+   * @param {() => object|null} o.target  gives the character this bar shows right now
+   * @param {ActionBar} [o.above]      the main bar, when this is the small second bar that sits above it
+   */
+  constructor({ id = "d20ab", target, above = null }) {
+    this.id = id;
+    this.target = target;
+    this.above = above;
+    this.positionKey = above ? "secondPosition" : "position";
     this.el = null;
     this.actor = null;
-    this._timer = null;
   }
 
   /* ---------------- Storage (user flags, so each player keeps their own layout) ---------------- */
 
   getSlots(actor) {
-    const all = game.user.getFlag(MODULE_ID, "slots") ?? {};
-    const list = Array.isArray(all[actorKey(actor)]) ? [...all[actorKey(actor)]] : [];
+    const saved = pendingSlots.get(actorKey(actor)) ?? (game.user.getFlag(MODULE_ID, "slots") ?? {})[actorKey(actor)];
+    const list = Array.isArray(saved) ? [...saved] : [];
     list.length = Math.max(list.length, MAX_SLOTS);
     return list;
   }
 
   async setSlots(actor, list) {
     // Flags merge objects, and arrays are replaced whole, which is what we want here.
-    const clean = list.map(s => s ?? null);
+    const clean = Array.from(list, s => s ?? null);
     while (clean.length && clean[clean.length - 1] === null) clean.pop();
-    await game.user.setFlag(MODULE_ID, `slots.${actorKey(actor)}`, clean);
+    const key = actorKey(actor);
+    pendingSlots.set(key, clean);
+    try {
+      await game.user.setFlag(MODULE_ID, `slots.${key}`, clean);
+    } finally {
+      if (pendingSlots.get(key) === clean) pendingSlots.delete(key);
+    }
   }
 
   getBarKeys(actor) {
@@ -49,24 +69,16 @@ export class ActionBar {
 
   /* ---------------- Rendering ---------------- */
 
-  /** Rebuilds at most once per animation frame, so a burst of updates draws once. */
-  refresh() {
-    if (this._timer) return;
-    this._timer = requestAnimationFrame(() => {
-      this._timer = null;
-      this.render();
-    });
-  }
-
+  /** Draws the bar for whoever it should show now, or takes it off the page. main.js decides when. */
   render() {
     const adapter = getAdapter();
-    const actor = adapter && setting("enabled") ? currentActor() : null;
+    const actor = adapter && setting("enabled") ? this.target() : null;
     this.actor = actor;
     if (!actor) {
       // Nothing to show (for example a GM with no token selected): give the screen back to Foundry's macro bar.
       this.el?.remove();
       this.el = null;
-      document.body.classList.remove("d20ab-replacing");
+      if (!this.above) document.body.classList.remove("d20ab-replacing");
       return;
     }
     if (!this.el) this.el = this._create();
@@ -87,8 +99,8 @@ export class ActionBar {
 
   _create() {
     const el = document.createElement("section");
-    el.id = "d20ab";
-    el.className = "d20ab";
+    el.id = this.id;
+    el.className = this.above ? "d20ab compact" : "d20ab";
     el.innerHTML = `
       <div class="d20ab-handle" data-tooltip="${escape(t("Ui.handle"))}"><i class="fas fa-grip-lines"></i></div>
       <div class="d20ab-row">
@@ -100,7 +112,7 @@ export class ActionBar {
               <div class="d20ab-name"></div>
               <div class="d20ab-bars"></div>
             </div>
-            <a class="d20ab-config" data-tooltip="${escape(t("Ui.configBars"))}"><i class="fas fa-sliders"></i></a>
+            <a class="d20ab-config" role="button" tabindex="0" aria-label="${escape(t("Ui.configBars"))}" data-tooltip="${escape(t("Ui.configBars"))}"><i class="fas fa-sliders"></i></a>
           </div>
           <div class="d20ab-slots"></div>
         </div>
@@ -108,7 +120,14 @@ export class ActionBar {
       </div>`;
     // Where it goes on the page is decided by _mount().
 
-    el.querySelector(".d20ab-config").addEventListener("click", () => this.configureBars());
+    const config = el.querySelector(".d20ab-config");
+    config.addEventListener("click", () => openMenu({ bar: this, anchor: config }));
+    config.addEventListener("keydown", ev => {
+      if (ev.key !== "Enter" && ev.key !== " ") return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      openMenu({ bar: this, anchor: config });
+    });
     // While something is dragged over the bar, show it fully even if it is faded.
     el.addEventListener("dragenter", () => el.classList.add("drop-hover"));
     el.addEventListener("dragleave", ev => { if (!el.contains(ev.relatedTarget)) el.classList.remove("drop-hover"); });
@@ -121,11 +140,12 @@ export class ActionBar {
   _applyLayout() {
     const el = this.el;
     const size = setting("slotSize");
+    const count = this.slotCount;
     el.style.setProperty("--d20ab-slot-size", `${size}px`);
-    el.style.setProperty("--d20ab-per-row", Math.min(setting("slotsPerRow"), setting("slotCount")));
-    el.style.setProperty("--d20ab-scale", setting("scale"));
+    el.style.setProperty("--d20ab-per-row", this.above ? count : Math.min(setting("slotsPerRow"), count));
+    el.style.setProperty("--d20ab-scale", this.above ? setting("secondScale") : setting("scale"));
     el.style.setProperty("--d20ab-orb-size", `${setting("orbSize")}px`);
-    const pos = setting("position") ?? {};
+    const pos = setting(this.positionKey) ?? {};
     if (Number.isFinite(pos.left) && Number.isFinite(pos.top)) {
       el.classList.add("placed");
       el.style.left = `${Math.max(0, Math.min(window.innerWidth - 40, pos.left))}px`;
@@ -135,6 +155,10 @@ export class ActionBar {
       el.style.left = "";
       el.style.top = "";
     }
+  }
+
+  get slotCount() {
+    return setting(this.above ? "secondSlots" : "slotCount");
   }
 
   /** Foundry's macro bar element, or null. ApplicationV2 (v13+) gives an HTMLElement; v12 gives jQuery. */
@@ -153,6 +177,7 @@ export class ActionBar {
    */
   _mount() {
     const el = this.el;
+    if (this.above) return this._mountSecond();
     const replace = setting("replaceHotbar");
     const hotbar = this._hotbarElement();
     const generation = game.release?.generation ?? 12;
@@ -169,14 +194,24 @@ export class ActionBar {
     document.body.classList.toggle("d20ab-replacing", !!replace);
   }
 
+  /** The second bar rides on top of the main bar, unless it was moved by hand or the main bar isn't showing. */
+  _mountSecond() {
+    const el = this.el;
+    const host = !el.classList.contains("placed") ? this.above.el : null;
+    const parent = host ?? document.body;
+    if (el.parentElement !== parent) parent.appendChild(el);
+    el.classList.toggle("riding", !!host);
+  }
+
   /**
    * "foundry": the same faded-ui class Foundry's own interface uses, so it fades exactly when Foundry's does.
    * "hover": this bar's own fade, for any Foundry version and for a bar moved off the macro bar's spot.
    */
   _applyFade() {
     const mode = setting("fadeMode");
-    this.el.classList.toggle("faded-ui", mode === "foundry");
-    this.el.classList.toggle("d20ab-fade-hover", mode === "hover");
+    const own = !this.el.classList.contains("riding"); // a second bar on top of the main one fades along with it
+    this.el.classList.toggle("faded-ui", own && mode === "foundry");
+    this.el.classList.toggle("d20ab-fade-hover", own && mode === "hover");
     this.el.style.setProperty("--d20ab-fade-opacity", String(setting("fadeOpacity")));
   }
 
@@ -194,9 +229,11 @@ export class ActionBar {
       return tip.join("<br>");
     };
 
+    // The small second bar always uses straight bars.
+    const useOrbs = !this.above && setting("showOrbs");
     // Spheres: the first health bar goes on the left and the first spell bar on the right. The rest stay straight.
-    const left = setting("showOrbs") ? bars.find(b => b.kind === "hp") : null;
-    const right = setting("showOrbs") ? bars.find(b => b.kind === "spell") : null;
+    const left = useOrbs ? bars.find(b => b.kind === "hp") : null;
+    const right = useOrbs ? bars.find(b => b.kind === "spell") : null;
     this._renderOrb("left", left, "orbHealth", "#c4281f", tooltip);
     this._renderOrb("right", right, "orbMana", "#2558c6", tooltip);
 
@@ -229,17 +266,17 @@ export class ActionBar {
     el.dataset.tooltip = tooltip(b);
     const art = { back: setting("orbBack"), fill: setting(fillKey), glass: setting("orbGlass"), ring: setting("orbRing") };
     el.innerHTML = `
-      ${orbSvg({ uid: `d20ab-orb-${side}`, value: b.value, max: b.max, temp: b.temp, nonlethal: b.nonlethal, color, art })}
+      ${orbSvg({ uid: `${this.id}-orb-${side}`, value: b.value, max: b.max, temp: b.temp, nonlethal: b.nonlethal, color, art })}
       <div class="orb-label"><b>${b.value}</b><span>/ ${b.max}</span>${b.temp ? `<span class="temp">+${b.temp}</span>` : ""}${b.nonlethal ? `<span class="nl">${b.nonlethal} NL</span>` : ""}</div>`;
   }
 
   _renderSlots(adapter, actor) {
     const container = this.el.querySelector(".d20ab-slots");
     const slots = this.getSlots(actor);
-    const count = setting("slotCount");
+    const count = this.slotCount;
     // Label each button with the key actually bound to it under Configure Controls (blank if none).
     const keyLabels = Array.from({ length: count }, (_, i) => {
-      const bind = game.keybindings.get(MODULE_ID, `slot${i + 1}`)?.[0];
+      const bind = game.keybindings.get(MODULE_ID, `${this.above ? "second" : "slot"}${i + 1}`)?.[0];
       if (!bind?.key) return "";
       const mods = (bind.modifiers ?? []).map(m => m[0]).join("");
       return (mods ? `${mods}+` : "") + bind.key.replace(/^(Digit|Key|Numpad)/, "");
@@ -269,7 +306,7 @@ export class ActionBar {
       el.addEventListener("dragstart", ev => {
         const slot = this.getSlots(actor)[index];
         if (!slot) return ev.preventDefault();
-        ev.dataTransfer.setData("text/plain", JSON.stringify({ type: DRAG_TYPE, from: index }));
+        ev.dataTransfer.setData("text/plain", JSON.stringify({ type: DRAG_TYPE, from: index, actor: actorKey(actor) }));
       });
       el.addEventListener("dragover", ev => { ev.preventDefault(); el.classList.add("over"); });
       el.addEventListener("dragleave", () => el.classList.remove("over"));
@@ -304,6 +341,8 @@ export class ActionBar {
     const slots = this.getSlots(actor);
     if (data?.type === DRAG_TYPE) {
       if (setting("lockBar")) return;
+      // Dragged over from the other bar: that button belongs to someone else.
+      if (data.actor !== actorKey(actor)) return ui.notifications.warn(t("Warn.notOwnItem"));
       const from = Number(data.from);
       if (from === index) return;
       [slots[from], slots[index]] = [slots[index], slots[from]];
@@ -355,45 +394,6 @@ export class ActionBar {
     });
   }
 
-  /** Choose which bars show for this actor. */
-  async configureBars() {
-    const actor = this.actor;
-    const adapter = getAdapter();
-    if (!actor || !adapter) return;
-    const all = adapter.bars(actor);
-    const chosen = this.getBarKeys(actor) ?? all.filter(b => b.kind !== "resource").map(b => b.key);
-    const rows = all.map(b => `
-      <label class="d20ab-cfg-row">
-        <input type="checkbox" name="${escape(b.key)}" ${chosen.includes(b.key) ? "checked" : ""}>
-        ${escape(b.label)} <span class="hint">(${b.value} / ${b.max})</span>
-      </label>`).join("");
-    const content = `<form class="d20ab-cfg"><p>${escape(t("Ui.configHint"))}</p>${rows || `<p>${escape(t("Ui.noBars"))}</p>`}</form>`;
-
-    const DialogV2 = foundry.applications?.api?.DialogV2;
-    const save = async form => {
-      const keys = all.map(b => b.key).filter(k => form.querySelector(`input[name="${CSS.escape(k)}"]`)?.checked);
-      await this.setBarKeys(actor, keys);
-    };
-    if (DialogV2) {
-      await DialogV2.wait({
-        window: { title: t("Ui.configTitle", { name: actor.name }) },
-        content,
-        buttons: [
-          { action: "save", label: t("Ui.save"), default: true, callback: (event, button) => save(button.form) },
-          { action: "auto", label: t("Ui.auto"), callback: () => this.clearBarKeys(actor) },
-        ],
-        rejectClose: false,
-      });
-    } else {
-      new Dialog({
-        title: t("Ui.configTitle", { name: actor.name }),
-        content,
-        buttons: { save: { label: t("Ui.save"), callback: html => save((html[0] ?? html).querySelector("form")) } },
-        default: "save",
-      }).render(true);
-    }
-  }
-
   /* ---------------- Moving the bar ---------------- */
 
   _bindHandle(handle) {
@@ -403,8 +403,8 @@ export class ActionBar {
       const el = this.el;
       const rect = el.getBoundingClientRect();
       // Moving a docked bar takes it out of the macro bar's spot; "Reset bar position" puts it back.
-      if (el.classList.contains("docked")) {
-        el.classList.remove("docked");
+      if (el.classList.contains("docked") || el.classList.contains("riding")) {
+        el.classList.remove("docked", "riding");
         document.body.appendChild(el);
         el.style.left = `${rect.left}px`;
         el.style.top = `${rect.top}px`;
@@ -420,7 +420,7 @@ export class ActionBar {
         window.removeEventListener("pointerup", up);
         el.classList.remove("dragging");
         const r = el.getBoundingClientRect();
-        game.settings.set(MODULE_ID, "position", { left: Math.round(r.left), top: Math.round(r.top) });
+        game.settings.set(MODULE_ID, this.positionKey, { left: Math.round(r.left), top: Math.round(r.top) });
       };
       window.addEventListener("pointermove", move);
       window.addEventListener("pointerup", up);

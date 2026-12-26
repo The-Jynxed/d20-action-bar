@@ -1,14 +1,16 @@
 // Settings. Art settings are world settings (the GM sets them, every player sees the same art).
 // Layout settings are client settings (each player sets their own size, position and slot count).
+// Only "enabled" is listed on Foundry's settings page. The rest are in the bar's own menu (menu.js) and the
+// GM's art window (artwindow.js), which both read and write these same settings.
 import { MODULE_ID, ART, MAX_SLOTS, t } from "./constants.js";
 
-export function registerSettings(onArtChange, onLayoutChange) {
+export function registerSettings(onArtChange, onLayoutChange, onToggle) {
   const art = (key, def, extra = {}) =>
     game.settings.register(MODULE_ID, key, {
       name: t(`Settings.${key}.Name`),
       hint: t(`Settings.${key}.Hint`),
       scope: "world",
-      config: true,
+      config: false,
       default: def,
       onChange: onArtChange,
       ...extra,
@@ -32,6 +34,8 @@ export function registerSettings(onArtChange, onLayoutChange) {
   // Panel background: a seamless tile drawn behind everything inside the frame.
   image("backgroundImage", `${ART}/wood-tile.svg`);
   px("backgroundTile", 384, 1024);
+  // How far the wood runs under the frame, for frame pictures with see-through parts.
+  px("backgroundUnder", 0, 64);
 
   // Icon border: drawn over each action button at full size. An SVG stays sharp at any size.
   image("slotBorder", `${ART}/slot-border.svg`);
@@ -61,14 +65,22 @@ export function registerSettings(onArtChange, onLayoutChange) {
       name: t(`Settings.${key}.Name`),
       hint: t(`Settings.${key}.Hint`),
       scope: "client",
-      config: true,
+      config: false,
       type,
       default: def,
       onChange: onLayoutChange,
       ...extra,
     });
 
-  client("enabled", Boolean, true);
+  client("enabled", Boolean, true, { config: true, onChange: onToggle });
+  // Which character shows. The default and second characters themselves are picked with the sliders icon on a bar.
+  client("showDefault", Boolean, true);
+  client("followTurn", Boolean, false);
+  client("secondBar", String, "off", {
+    choices: { off: t("Second.off"), minion: t("Second.minion"), two: t("Second.two") },
+  });
+  client("secondSlots", Number, 10, { range: { min: 1, max: 12, step: 1 } });
+  client("secondScale", Number, 0.75, { range: { min: 0.4, max: 1.5, step: 0.05 } });
   client("slotCount", Number, 12, { range: { min: 1, max: MAX_SLOTS, step: 1 } });
   client("slotsPerRow", Number, 12, { range: { min: 1, max: MAX_SLOTS, step: 1 } });
   client("slotSize", Number, 48, { range: { min: 28, max: 96, step: 2 } });
@@ -79,7 +91,7 @@ export function registerSettings(onArtChange, onLayoutChange) {
   client("showNumbers", Boolean, true);
   // Take the macro bar's place. On by default from Foundry v14, where the bottom of the screen was redesigned.
   // Needs a reload, because number keys 1-0 are only handed to this bar when it replaces the macro bar.
-  client("replaceHotbar", Boolean, (game.release?.generation ?? 12) >= 14, { requiresReload: true });
+  client("replaceHotbar", Boolean, (game.release?.generation ?? 12) >= 14);
   // Fading: "off" keeps the bar on screen (default); "foundry" fades it along with Foundry's own interface
   // (Foundry v13+); "hover" fades it whenever the mouse isn't over it.
   client("fadeMode", String, "off", {
@@ -87,14 +99,15 @@ export function registerSettings(onArtChange, onLayoutChange) {
   });
   client("fadeOpacity", Number, 0.25, { range: { min: 0, max: 1, step: 0.05 } });
   client("lockBar", Boolean, false);
-  client("resetPosition", Boolean, false);
 
-  // Where the player dragged the bar to. Not shown in the settings window.
-  game.settings.register(MODULE_ID, "position", {
-    scope: "client",
-    config: false,
-    type: Object,
-    default: {},
-    onChange: onLayoutChange,
-  });
+  // Where the player dragged each bar to. Not shown in the settings window.
+  for (const key of ["position", "secondPosition"]) {
+    game.settings.register(MODULE_ID, key, {
+      scope: "client",
+      config: false,
+      type: Object,
+      default: {},
+      onChange: onLayoutChange,
+    });
+  }
 }

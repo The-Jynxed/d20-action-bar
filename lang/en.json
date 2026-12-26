@@ -3,11 +3,11 @@
     "Settings": {
       "frameImage": {
         "Name": "Frame image (9-slice)",
-        "Hint": "One painted picture of the whole frame. The module cuts it into corners, edges and middle for you; set where the cuts go with the 9-slice tool above."
+        "Hint": "One picture of the whole frame. The module cuts it into corners, edges and middle for you. Use Cut lines to set where."
       },
       "frameSlice": {
         "Name": "Frame slice insets",
-        "Hint": "Pixels from each edge of the frame image where the cuts go: one number for all sides, or four as 'top right bottom left'. Easier to set by dragging lines in the 9-slice tool."
+        "Hint": "Pixels from each edge of the frame image where the cuts go: one number for all sides, or four as 'top right bottom left'."
       },
       "frameWidth": {
         "Name": "Frame thickness on screen",
@@ -24,6 +24,10 @@
       "backgroundTile": {
         "Name": "Background tile size",
         "Hint": "Size in pixels each background tile is drawn at. 0 uses the image's own size."
+      },
+      "backgroundUnder": {
+        "Name": "Background under the frame",
+        "Hint": "How many pixels the background runs under the frame. Raise it if your own frame picture has see-through parts and a gap shows next to the background."
       },
       "slotBorder": {
         "Name": "Button border (SVG or PNG)",
@@ -83,7 +87,27 @@
       },
       "enabled": {
         "Name": "Show the action bar",
-        "Hint": "Turn the bar on or off for you only."
+        "Hint": "Turn the bars on or off for you only. There's also a button for this in the token tools on the left of the screen. Off gives Foundry's macro bar back."
+      },
+      "showDefault": {
+        "Name": "Show my default character when nothing is selected",
+        "Hint": "Keeps your default character on the bar while no token is selected. Without one picked, that's the character assigned to you."
+      },
+      "followTurn": {
+        "Name": "Jump to whoever's turn it is",
+        "Hint": "In combat, show the character whose turn it is, if you control them. Selecting a token yourself wins until the next turn. A GM's bar skips characters whose player is online."
+      },
+      "secondBar": {
+        "Name": "Second bar",
+        "Hint": "A smaller bar above the main one. Minion keeps your default character on the main bar and puts whoever you select on the small one. Two characters lets the main bar follow what you select and keeps another character on the small one."
+      },
+      "secondSlots": {
+        "Name": "Second bar: number of buttons",
+        "Hint": "The second bar shows a character's first buttons, the same ones they have on the main bar."
+      },
+      "secondScale": {
+        "Name": "Second bar: size",
+        "Hint": "Scales the second bar."
       },
       "slotCount": {
         "Name": "Number of buttons",
@@ -115,7 +139,7 @@
       },
       "showNumbers": {
         "Name": "Show key numbers",
-        "Hint": "Show each button's key in its corner. Keys are set under Configure Controls."
+        "Hint": "Show each button's key in its corner."
       },
       "replaceHotbar": {
         "Name": "Replace Foundry's macro bar",
@@ -132,10 +156,6 @@
       "lockBar": {
         "Name": "Lock the bar",
         "Hint": "Stops moving the bar and rearranging or clearing buttons. Using buttons and dropping new ones still works."
-      },
-      "resetPosition": {
-        "Name": "Reset bar position",
-        "Hint": "Tick and save to put the bar back at the bottom center."
       }
     },
     "Repeat": {
@@ -183,12 +203,11 @@
     },
     "Ui": {
       "handle": "Drag to move the bar",
-      "configBars": "Choose which bars to show",
-      "configHint": "Tick the bars to show for this character. Only you see this choice.",
+      "configBars": "Bar settings",
       "noBars": "This character has nothing to show as a bar.",
-      "configTitle": "Bars for {name}",
       "save": "Save",
-      "auto": "Automatic"
+      "auto": "Back to automatic",
+      "toggle": "Action bar on or off"
     },
     "Menu": {
       "open": "Open sheet",
@@ -211,13 +230,94 @@
       "previewHint": "Preview at a small and a wide size. Corners must not stretch; if they do, move the lines further in.",
       "title": "9-slice frame tool",
       "cancel": "Cancel",
-      "saved": "Frame art saved.",
-      "menuName": "9-slice frame tool",
-      "menuLabel": "Open tool",
-      "menuHint": "Load one painted frame image and drag guide lines to set where it is cut. No hand-cutting into nine files needed."
+      "saved": "Frame art saved."
     },
     "Keys": {
-      "slot": "Use action bar button {n}"
+      "slot": "Use action bar button {n}",
+      "second": "Use second bar button {n}",
+      "toggle": "Show or hide the action bar"
+    },
+    "Second": {
+      "off": "Off",
+      "minion": "Minion: pet on the small bar",
+      "two": "Two characters"
+    },
+    "Panel": {
+      "title": "Action bar menu",
+      "open": "Open menu",
+      "entryHint": "Characters, second bar, size, look and keys. The sliders icon on the bar opens the same menu.",
+      "groups": {
+        "characters": "Characters",
+        "bars": "Health and resources",
+        "layout": "Size and layout",
+        "look": "Look",
+        "keys": "Buttons and keys",
+        "art": "Art"
+      },
+      "defaultActor": "My default character",
+      "secondActor": "Kept on the small bar",
+      "assigned": "{name} (assigned to me)",
+      "nobody": "nobody yet",
+      "use": "Use {name}",
+      "clear": "Clear",
+      "showDefault": "Show them when nothing is selected",
+      "followTurn": "Jump to whoever's turn it is",
+      "secondBar": "Second bar",
+      "needsDefault": "Minion needs a default character. Pick one above.",
+      "noCharacter": "Select a token first.",
+      "barsFor": "Shown for {name}. Only you see this choice.",
+      "slotCount": "Buttons",
+      "slotsPerRow": "Per row",
+      "slotSize": "Button size",
+      "scale": "Bar size",
+      "orbSize": "Sphere size",
+      "smallBar": "Small bar",
+      "secondSlots": "Buttons",
+      "secondScale": "Size",
+      "recenter": "Put the bars back in place",
+      "showOrbs": "Health and mana as spheres",
+      "showPortrait": "Portrait",
+      "showNumbers": "Key numbers on buttons",
+      "fadeMode": "Fade the bar",
+      "fadeOpacity": "Faded strength",
+      "replaceHotbar": "Replace Foundry's macro bar",
+      "reloadNote": "Reload Foundry to hand over the number keys.",
+      "reload": "Reload now",
+      "lockBar": "Lock the bar",
+      "controls": "Set keys",
+      "howToPick": "To pick someone, select their token and open this menu."
+    },
+    "Art": {
+      "title": "Action bar art",
+      "open": "Open art",
+      "entryHint": "Swap any piece of the bar's art for your own picture. Every player sees it.",
+      "intro": "Pick your own SVG or PNG for any piece. Every player sees the change right away.",
+      "groups": {
+        "bar": "The bar",
+        "spheres": "Spheres",
+        "straight": "Straight bars"
+      },
+      "frameImage": "Frame",
+      "backgroundImage": "Wood",
+      "slotBorder": "Button border",
+      "portraitRing": "Portrait ring",
+      "orbBack": "Empty glass",
+      "orbHealth": "Health liquid",
+      "orbMana": "Mana liquid",
+      "orbGlass": "Highlight",
+      "orbRing": "Sphere ring",
+      "barImage": "Bar frame",
+      "hpFill": "Health fill",
+      "spellFill": "Spell fill",
+      "resourceFill": "Resource fill",
+      "included": "Included art",
+      "none": "No picture",
+      "choose": "Choose",
+      "cuts": "Cut lines",
+      "reset": "Reset",
+      "fine": "Fine-tuning",
+      "resetAll": "Reset all art",
+      "resetAllAsk": "Put every piece back to the included art? Your own files stay where they are."
     }
   }
 }

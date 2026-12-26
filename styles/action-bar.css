@@ -1,6 +1,6 @@
 /* RPG Action Bar. All art comes in through --d20ab-* variables set from the module settings. */
 
-#d20ab {
+:is(#d20ab, #d20ab-second) {
   --d20ab-slot-size: 48px;
   --d20ab-per-row: 12;
   --d20ab-scale: 1;
@@ -17,10 +17,10 @@
 }
 /* Replacing the macro bar: hidden only while this bar is on screen (the class is removed when it isn't). */
 body.d20ab-replacing #hotbar { display: none !important; }
-body.d20ab-replacing #d20ab:not(.placed):not(.docked) { bottom: 8px; }
+body.d20ab-replacing :is(#d20ab, #d20ab-second):not(.placed):not(.docked):not(.riding) { bottom: 8px; }
 
 /* Docked (Foundry v13+): sits in the macro bar's own spot, so it follows Foundry's layout and interface scale. */
-#d20ab.docked {
+:is(#d20ab, #d20ab-second).docked {
   position: relative;
   left: auto; top: auto; bottom: auto;
   align-self: center;
@@ -30,62 +30,79 @@ body.d20ab-replacing #d20ab:not(.placed):not(.docked) { bottom: 8px; }
   pointer-events: auto;
 }
 
-#d20ab.placed { bottom: auto; transform: scale(var(--d20ab-scale)); transform-origin: top left; }
-#d20ab.dragging { opacity: 0.85; }
+/* ---- The small second bar: portrait, name, straight bars and buttons in one row ---- */
+#d20ab-second { z-index: 61; }
+#d20ab-second.riding {
+  position: absolute; left: 50%; top: auto; bottom: calc(100% + 16px);
+  transform: translateX(-50%) scale(var(--d20ab-scale)); transform-origin: bottom center;
+}
+#d20ab-second .d20ab-inner { display: flex; align-items: center; gap: 8px; }
+#d20ab-second .d20ab-top { margin-bottom: 0; }
+#d20ab-second .d20ab-status { flex: 0 0 auto; width: 170px; min-width: 0; }
+#d20ab-second .d20ab-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+:is(#d20ab, #d20ab-second).placed { bottom: auto; transform: scale(var(--d20ab-scale)); transform-origin: top left; }
+:is(#d20ab, #d20ab-second).dragging { opacity: 0.85; }
 
 /* Fade on its own ("hover" mode): fades out a moment after the mouse leaves, comes back at once on hover,
    and stays fully shown while something is being dragged onto it or it's being moved. */
-#d20ab.d20ab-fade-hover {
+:is(#d20ab, #d20ab-second).d20ab-fade-hover {
   opacity: var(--d20ab-fade-opacity, 0.25);
   transition: opacity 0.4s ease 0.8s;
 }
-#d20ab.d20ab-fade-hover:hover,
-#d20ab.d20ab-fade-hover:focus-within,
-#d20ab.d20ab-fade-hover.drop-hover,
-#d20ab.d20ab-fade-hover.dragging {
+:is(#d20ab, #d20ab-second).d20ab-fade-hover:hover,
+:is(#d20ab, #d20ab-second).d20ab-fade-hover:focus-within,
+:is(#d20ab, #d20ab-second).d20ab-fade-hover.drop-hover,
+:is(#d20ab, #d20ab-second).d20ab-fade-hover.dragging {
   opacity: 1;
   transition-delay: 0s;
 }
 
 /* ---- Glass spheres: they sit over the ends of the frame and never cover what is inside it ---- */
-#d20ab .d20ab-row { display: flex; align-items: center; justify-content: center; }
-#d20ab .d20ab-inner { flex: 0 0 auto; width: max-content; }
-#d20ab .d20ab-orb {
+:is(#d20ab, #d20ab-second) .d20ab-row { display: flex; align-items: center; justify-content: center; }
+:is(#d20ab, #d20ab-second) .d20ab-inner { flex: 0 0 auto; width: max-content; }
+:is(#d20ab, #d20ab-second) .d20ab-orb {
   position: relative; z-index: 1; flex: 0 0 auto;
   width: var(--d20ab-orb-size, 144px); height: var(--d20ab-orb-size, 144px);
 }
-#d20ab .d20ab-orb[hidden] { display: none; }
-#d20ab .d20ab-orb.left { margin-right: calc(var(--d20ab-frame-width, 28px) * -0.75); }
-#d20ab .d20ab-orb.right { margin-left: calc(var(--d20ab-frame-width, 28px) * -0.75); }
-#d20ab .d20ab-orb svg { display: block; width: 100%; height: 100%; }
-#d20ab .d20ab-orb .orb-label {
+:is(#d20ab, #d20ab-second) .d20ab-orb[hidden] { display: none; }
+:is(#d20ab, #d20ab-second) .d20ab-orb.left { margin-right: calc(var(--d20ab-frame-width, 28px) * -0.75); }
+:is(#d20ab, #d20ab-second) .d20ab-orb.right { margin-left: calc(var(--d20ab-frame-width, 28px) * -0.75); }
+:is(#d20ab, #d20ab-second) .d20ab-orb svg { display: block; width: 100%; height: 100%; }
+:is(#d20ab, #d20ab-second) .d20ab-orb .orb-label {
   position: absolute; inset: 0; pointer-events: none;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   font-size: calc(var(--d20ab-orb-size, 144px) * 0.1); line-height: 1.1; color: #fff;
   text-shadow: 0 0 3px #000, 0 0 3px #000, 0 1px 1px #000;
 }
-#d20ab .d20ab-orb .orb-label b { font-size: 2.1em; line-height: 1; }
-#d20ab .d20ab-orb .orb-label .temp { color: #ffe68a; }
-#d20ab .d20ab-orb .orb-label .nl { color: #c8c8ff; }
-#d20ab .d20ab-orb.empty .orb-label b { color: #ff9b8f; }
+:is(#d20ab, #d20ab-second) .d20ab-orb .orb-label b { font-size: 2.1em; line-height: 1; }
+:is(#d20ab, #d20ab-second) .d20ab-orb .orb-label .temp { color: #ffe68a; }
+:is(#d20ab, #d20ab-second) .d20ab-orb .orb-label .nl { color: #c8c8ff; }
+:is(#d20ab, #d20ab-second) .d20ab-orb.empty .orb-label b { color: #ff9b8f; }
 
 /* ---- The frame: one image, sliced by the browser into 9 pieces ---- */
-#d20ab .d20ab-inner {
-  border-style: solid;
-  border-width: var(--d20ab-frame-width, 28px);
-  border-image-source: var(--d20ab-frame-img);
+:is(#d20ab, #d20ab-second) .d20ab-inner {
+  position: relative; z-index: 0;
+  border: var(--d20ab-frame-width, 28px) solid transparent; /* room for the frame, which ::after draws */
+  padding: 4px 6px;
+}
+/* The wood. It can run under the frame, for frame pictures with see-through parts. */
+:is(#d20ab, #d20ab-second) .d20ab-inner::before {
+  content: ""; position: absolute; z-index: -2; pointer-events: none;
+  inset: calc(var(--d20ab-bg-under, 0px) * -1);
+  background: #3b2414 var(--d20ab-bg-img, none) 0 0 / var(--d20ab-bg-size, auto) repeat;
+}
+:is(#d20ab, #d20ab-second) .d20ab-inner::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  inset: calc(var(--d20ab-frame-width, 28px) * -1);
+  border: var(--d20ab-frame-width, 28px) solid transparent;
+  border-image-source: var(--d20ab-frame-img, none);
   border-image-slice: var(--d20ab-frame-slice, 72);
   border-image-width: var(--d20ab-frame-width, 28px);
   border-image-repeat: var(--d20ab-frame-repeat, stretch);
-  background-image: var(--d20ab-bg-img);
-  background-size: var(--d20ab-bg-size, auto);
-  background-repeat: repeat;
-  background-clip: padding-box;
-  background-color: #3b2414;
-  padding: 4px 6px;
 }
 
-#d20ab .d20ab-handle {
+:is(#d20ab, #d20ab-second) .d20ab-handle {
   position: absolute;
   top: -14px;
   left: 50%;
@@ -99,28 +116,28 @@ body.d20ab-replacing #d20ab:not(.placed):not(.docked) { bottom: 8px; }
   color: #d9b45a;
   cursor: grab;
 }
-#d20ab.locked .d20ab-handle { display: none; }
+:is(#d20ab, #d20ab-second).locked .d20ab-handle { display: none; }
 
-#d20ab .d20ab-top { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
-#d20ab .d20ab-portrait { position: relative; flex: 0 0 auto; width: 60px; height: 60px; cursor: pointer; }
-#d20ab .d20ab-portrait::after {
+:is(#d20ab, #d20ab-second) .d20ab-top { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+:is(#d20ab, #d20ab-second) .d20ab-portrait { position: relative; flex: 0 0 auto; width: 60px; height: 60px; cursor: pointer; }
+:is(#d20ab, #d20ab-second) .d20ab-portrait::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
   background: var(--d20ab-portrait-ring, none) center / 100% 100% no-repeat;
 }
-#d20ab .d20ab-portrait[hidden] { display: none; }
-#d20ab .d20ab-portrait img {
+:is(#d20ab, #d20ab-second) .d20ab-portrait[hidden] { display: none; }
+:is(#d20ab, #d20ab-second) .d20ab-portrait img {
   position: absolute; inset: 4px; width: 52px; height: 52px; object-fit: cover; object-position: top;
   border: none; border-radius: 50%;
   background: #000;
 }
-#d20ab .d20ab-status { flex: 1 1 auto; min-width: 220px; }
-#d20ab .d20ab-name { font-size: 13px; font-weight: bold; color: #f6dc92; text-shadow: 0 1px 2px #000; margin-bottom: 2px; }
-#d20ab .d20ab-config { align-self: flex-start; color: #d9b45a; font-size: 12px; cursor: pointer; padding: 2px 4px; }
-#d20ab .d20ab-config:hover { color: #fff3c4; text-shadow: 0 0 6px #ffcf5a; }
+:is(#d20ab, #d20ab-second) .d20ab-status { flex: 1 1 auto; min-width: 220px; }
+:is(#d20ab, #d20ab-second) .d20ab-name { font-size: 13px; font-weight: bold; color: #f6dc92; text-shadow: 0 1px 2px #000; margin-bottom: 2px; }
+:is(#d20ab, #d20ab-second) .d20ab-config { align-self: flex-start; color: #d9b45a; font-size: 12px; cursor: pointer; padding: 2px 4px; }
+:is(#d20ab, #d20ab-second) .d20ab-config:hover { color: #fff3c4; text-shadow: 0 0 6px #ffcf5a; }
 
 /* ---- Resource bars ---- */
-#d20ab .d20ab-bars { display: flex; flex-direction: column; gap: 3px; }
-#d20ab .d20ab-bar {
+:is(#d20ab, #d20ab-second) .d20ab-bars { display: flex; flex-direction: column; gap: 3px; }
+:is(#d20ab, #d20ab-second) .d20ab-bar {
   position: relative;
   height: 18px;
   border-style: solid;
@@ -133,38 +150,38 @@ body.d20ab-replacing #d20ab:not(.placed):not(.docked) { bottom: 8px; }
   background-clip: padding-box;
   overflow: hidden;
 }
-#d20ab .d20ab-bar .fill {
+:is(#d20ab, #d20ab-second) .d20ab-bar .fill {
   position: absolute; left: 0; top: 0; bottom: 0;
   transition: width 0.3s ease;
   background-size: auto 100%;
   background-repeat: repeat-x;
 }
-#d20ab .kind-hp .fill { background-image: var(--d20ab-hp-fill), linear-gradient(#e24a3b, #8f1a12); }
-#d20ab .kind-spell .fill { background-image: var(--d20ab-spell-fill), linear-gradient(#5a8cf0, #1d3a8f); }
-#d20ab .kind-resource .fill { background-image: var(--d20ab-resource-fill), linear-gradient(#e0b64a, #8a5e12); }
-#d20ab .d20ab-bar .fill.temp { top: 0; bottom: 55%; background: linear-gradient(#ffe68a, #d8a92a); opacity: 0.9; }
-#d20ab .d20ab-bar .fill.nonlethal {
+:is(#d20ab, #d20ab-second) .kind-hp .fill { background-image: var(--d20ab-hp-fill), linear-gradient(#e24a3b, #8f1a12); }
+:is(#d20ab, #d20ab-second) .kind-spell .fill { background-image: var(--d20ab-spell-fill), linear-gradient(#5a8cf0, #1d3a8f); }
+:is(#d20ab, #d20ab-second) .kind-resource .fill { background-image: var(--d20ab-resource-fill), linear-gradient(#e0b64a, #8a5e12); }
+:is(#d20ab, #d20ab-second) .d20ab-bar .fill.temp { top: 0; bottom: 55%; background: linear-gradient(#ffe68a, #d8a92a); opacity: 0.9; }
+:is(#d20ab, #d20ab-second) .d20ab-bar .fill.nonlethal {
   top: 55%;
   background: repeating-linear-gradient(135deg, rgba(200, 200, 255, 0.75) 0 3px, rgba(60, 60, 120, 0.75) 3px 6px);
 }
-#d20ab .d20ab-bar .label {
+:is(#d20ab, #d20ab-second) .d20ab-bar .label {
   position: relative; display: flex; justify-content: space-between; gap: 8px;
   padding: 0 6px; font-size: 11px; line-height: 10px; height: 100%; align-items: center;
   color: #fff; text-shadow: 0 0 2px #000, 0 1px 1px #000; white-space: nowrap;
 }
-#d20ab .d20ab-bar .label .temp { color: #ffe68a; }
-#d20ab .d20ab-bar .label .nl { color: #c8c8ff; }
-#d20ab .d20ab-bar.empty .label .nums { color: #ff9b8f; }
+:is(#d20ab, #d20ab-second) .d20ab-bar .label .temp { color: #ffe68a; }
+:is(#d20ab, #d20ab-second) .d20ab-bar .label .nl { color: #c8c8ff; }
+:is(#d20ab, #d20ab-second) .d20ab-bar.empty .label .nums { color: #ff9b8f; }
 
 /* ---- Action buttons ---- */
-#d20ab .d20ab-slots {
+:is(#d20ab, #d20ab-second) .d20ab-slots {
   display: grid;
   grid-template-columns: repeat(var(--d20ab-per-row), var(--d20ab-slot-size));
   gap: 4px;
   justify-content: center;
   min-width: calc(var(--d20ab-per-row) * (var(--d20ab-slot-size) + 4px) - 4px); /* the frame always fits a full row */
 }
-#d20ab .d20ab-slot {
+:is(#d20ab, #d20ab-second) .d20ab-slot {
   position: relative;
   width: var(--d20ab-slot-size);
   height: var(--d20ab-slot-size);
@@ -172,13 +189,13 @@ body.d20ab-replacing #d20ab:not(.placed):not(.docked) { bottom: 8px; }
   cursor: pointer;
 }
 /* The icon border sits on top of the icon, stretched to the slot. Replace slot-border.svg to restyle it. */
-#d20ab .d20ab-slot::after {
+:is(#d20ab, #d20ab-second) .d20ab-slot::after {
   content: "";
   position: absolute; inset: 0;
   background: var(--d20ab-slot-border) center / 100% 100% no-repeat;
   pointer-events: none;
 }
-#d20ab .d20ab-slot img {
+:is(#d20ab, #d20ab-second) .d20ab-slot img {
   position: absolute;
   inset: var(--d20ab-slot-inset, 4px);
   width: calc(100% - 2 * var(--d20ab-slot-inset, 4px));
@@ -187,23 +204,23 @@ body.d20ab-replacing #d20ab:not(.placed):not(.docked) { bottom: 8px; }
   border: none;
   pointer-events: none;
 }
-#d20ab .d20ab-slot.empty { background: rgba(0, 0, 0, 0.35); cursor: default; }
-#d20ab .d20ab-slot:not(.empty):hover img { filter: brightness(1.25); }
-#d20ab .d20ab-slot:not(.empty):active img { filter: brightness(0.8); }
-#d20ab .d20ab-slot.over { box-shadow: 0 0 0 2px #ffcf5a, 0 0 10px #ffcf5a; }
-#d20ab .d20ab-slot.active img { box-shadow: inset 0 0 0 2px #7cf27c; filter: drop-shadow(0 0 4px #7cf27c); }
-#d20ab .d20ab-slot.active::before {
+:is(#d20ab, #d20ab-second) .d20ab-slot.empty { background: rgba(0, 0, 0, 0.35); cursor: default; }
+:is(#d20ab, #d20ab-second) .d20ab-slot:not(.empty):hover img { filter: brightness(1.25); }
+:is(#d20ab, #d20ab-second) .d20ab-slot:not(.empty):active img { filter: brightness(0.8); }
+:is(#d20ab, #d20ab-second) .d20ab-slot.over { box-shadow: 0 0 0 2px #ffcf5a, 0 0 10px #ffcf5a; }
+:is(#d20ab, #d20ab-second) .d20ab-slot.active img { box-shadow: inset 0 0 0 2px #7cf27c; filter: drop-shadow(0 0 4px #7cf27c); }
+:is(#d20ab, #d20ab-second) .d20ab-slot.active::before {
   content: ""; position: absolute; inset: 1px; z-index: 1; pointer-events: none;
   box-shadow: inset 0 0 8px 2px rgba(124, 242, 124, 0.8);
 }
-#d20ab .d20ab-slot.spent img { filter: grayscale(1) brightness(0.5); }
-#d20ab .d20ab-slot.missing img { opacity: 0.5; }
-#d20ab .d20ab-slot .charges, #d20ab .d20ab-slot .key {
+:is(#d20ab, #d20ab-second) .d20ab-slot.spent img { filter: grayscale(1) brightness(0.5); }
+:is(#d20ab, #d20ab-second) .d20ab-slot.missing img { opacity: 0.5; }
+:is(#d20ab, #d20ab-second) .d20ab-slot .charges, :is(#d20ab, #d20ab-second) .d20ab-slot .key {
   position: absolute; z-index: 2; font-size: 11px; font-weight: bold;
   color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; pointer-events: none;
 }
-#d20ab .d20ab-slot .charges { right: 4px; bottom: 2px; }
-#d20ab .d20ab-slot .key { left: 4px; top: 1px; color: #f6dc92; font-size: 10px; }
+:is(#d20ab, #d20ab-second) .d20ab-slot .charges { right: 7px; bottom: 5px; }
+:is(#d20ab, #d20ab-second) .d20ab-slot .key { left: 8px; top: 5px; color: #f6dc92; font-size: 10px; }
 
 /* ---- Right-click menu ---- */
 #d20ab-menu {
@@ -215,9 +232,82 @@ body.d20ab-replacing #d20ab:not(.placed):not(.docked) { bottom: 8px; }
 #d20ab-menu a:hover { background: #4a3018; color: #fff; }
 #d20ab-menu i { width: 16px; color: #d9b45a; }
 
-/* ---- Bar picker dialog ---- */
-.d20ab-cfg .d20ab-cfg-row { display: flex; align-items: center; gap: 6px; margin: 2px 0; }
-.d20ab-cfg .hint { opacity: 0.7; font-size: 0.9em; }
+/* ---- The bar's menu: groups on the left, the open submenu beside them ---- */
+#d20ab-panel {
+  position: fixed; z-index: 9990; display: flex; align-items: flex-end; gap: 6px;
+  color: #f3e6c4; font-family: var(--font-primary, "Signika", sans-serif); font-size: 13px; outline: none;
+}
+#d20ab-panel nav, #d20ab-panel .sub {
+  box-sizing: border-box; border: 2px solid #d99e35; border-radius: 6px;
+  outline: 2px solid #241107; box-shadow: inset 0 0 0 1px #6b3e12, 0 6px 18px rgba(0, 0, 0, 0.7);
+  background: linear-gradient(rgba(36, 19, 8, 0.86), rgba(36, 19, 8, 0.86)), #3b2414 var(--d20ab-bg-img, none) 0 0 / 384px;
+}
+#d20ab-panel nav { flex: 0 0 208px; padding: 4px; display: flex; flex-direction: column; gap: 1px; }
+#d20ab-panel .sub { width: 300px; max-height: 70vh; overflow-y: auto; padding: 8px 12px 10px; }
+#d20ab-panel button {
+  width: auto; height: auto; min-height: 26px; margin: 0; padding: 3px 9px; line-height: 1.3; font: inherit;
+  color: #f3e6c4; background: rgba(217, 158, 53, 0.18); border: 1px solid #a56a1e; border-radius: 4px;
+  box-shadow: none; cursor: pointer;
+}
+#d20ab-panel button:hover, #d20ab-panel button:focus-visible { background: rgba(217, 158, 53, 0.4); color: #fff; outline: none; box-shadow: none; }
+#d20ab-panel nav button {
+  display: flex; align-items: center; justify-content: flex-start; gap: 8px; min-height: 30px; padding: 4px 8px;
+  text-align: left; background: none; border-color: transparent;
+}
+#d20ab-panel nav button span { flex: 1; white-space: nowrap; }
+#d20ab-panel nav button i { width: 16px; margin: 0; text-align: center; color: #d9b45a; }
+#d20ab-panel nav button .go { font-size: 10px; opacity: 0.7; }
+#d20ab-panel nav button.open { background: rgba(217, 158, 53, 0.32); border-color: #a56a1e; color: #fff; }
+#d20ab-panel h3, #d20ab-panel h4 { margin: 0 0 6px; padding: 0 0 4px; border: none; border-bottom: 1px solid #a56a1e; font: bold 14px var(--font-primary, sans-serif); color: #f6dc92; }
+#d20ab-panel h4 { margin-top: 8px; font-size: 13px; }
+#d20ab-panel .row { display: flex; align-items: center; gap: 6px; margin: 0; padding: 3px 0; min-height: 26px; color: inherit; font-weight: normal; }
+#d20ab-panel .row.stack { flex-direction: column; align-items: stretch; gap: 3px; padding: 5px 0; }
+#d20ab-panel .row small { opacity: 0.7; }
+#d20ab-panel .row .help { margin-left: 5px; font-size: 11px; color: #d9b45a; opacity: 0.75; }
+#d20ab-panel .row input[type="checkbox"] {
+  appearance: none; flex: 0 0 16px; width: 16px; height: 16px; margin: 0; cursor: pointer;
+  border: 1px solid #d99e35; border-radius: 3px; background: #24130a center / 12px no-repeat;
+}
+#d20ab-panel .row input[type="checkbox"]::before, #d20ab-panel .row input[type="checkbox"]::after { content: none; }
+#d20ab-panel .row input[type="checkbox"]:checked {
+  background-color: #d99e35;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6.5 5 9.5 10 3' fill='none' stroke='%23241107' stroke-width='2'/%3E%3C/svg%3E");
+}
+#d20ab-panel .row input[type="checkbox"]:focus-visible { outline: 2px solid #f6dc92; outline-offset: 1px; }
+#d20ab-panel .row.range span { flex: 0 0 84px; }
+#d20ab-panel .row.range input {
+  flex: 1; min-width: 0; margin: 0; accent-color: #d99e35;
+  --range-track-color: #a56a1e; --range-thumb-background-color: #d99e35; --range-thumb-border-color: #f6dc92;
+}
+#d20ab-panel .row.range output { flex: 0 0 42px; text-align: right; font-variant-numeric: tabular-nums; }
+#d20ab-panel select { width: 100%; height: 28px; margin: 0; color: #f3e6c4; background: #24130a; border: 1px solid #a56a1e; border-radius: 4px; }
+#d20ab-panel select option { color: #f3e6c4; background: #24130a; }
+#d20ab-panel .buttons { display: flex; flex-wrap: wrap; gap: 5px; padding: 3px 0; }
+#d20ab-panel .buttons:empty { display: none; }
+#d20ab-panel .note { margin: 2px 0 4px; font-size: 12px; opacity: 0.8; }
+
+/* ---- The GM's art window ---- */
+.d20ab-art .note { margin: 0 0 6px; opacity: 0.8; }
+.d20ab-art .window-content { overflow-y: auto; }
+.d20ab-art h3 { margin: 10px 0 6px; }
+.d20ab-art .pieces { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 8px; }
+.d20ab-art .piece { display: flex; gap: 10px; align-items: center; padding: 6px; border: 1px solid rgba(217, 158, 53, 0.45); border-radius: 5px; }
+.d20ab-art .thumb {
+  flex: 0 0 68px; height: 68px; padding: 3px; border-radius: 4px;
+  background: repeating-conic-gradient(#777 0 25%, #999 0 50%) 0 0 / 14px 14px;
+}
+.d20ab-art .thumb span { display: block; width: 100%; height: 100%; background: center / contain no-repeat; }
+.d20ab-art .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.d20ab-art .info small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0.75; }
+.d20ab-art .buttons { display: flex; flex-wrap: wrap; gap: 4px; }
+.d20ab-art .buttons button { width: auto; height: auto; min-height: 24px; margin: 0; padding: 1px 8px; font-size: 12px; line-height: 1.4; }
+.d20ab-art .buttons button:disabled { opacity: 0.4; }
+.d20ab-art details { margin-top: 12px; }
+.d20ab-art summary { cursor: pointer; font-weight: bold; }
+.d20ab-art .numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; padding: 6px 0; }
+.d20ab-art .numbers label { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.d20ab-art .numbers input, .d20ab-art .numbers select { flex: 0 0 120px; width: 120px; }
+.d20ab-art footer { margin-top: 12px; }
 
 /* ---- 9-slice tool ---- */
 .d20ab-slicer .row { display: flex; gap: 8px; align-items: center; margin: 4px 0; }

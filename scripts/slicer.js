@@ -188,14 +188,3 @@ function wire(root, state) {
   }
   new ResizeObserver(draw).observe(box);
 }
-
-/** Settings-menu entry. Foundry builds and renders this class; it just opens the tool. */
-export function slicerMenuClass() {
-  const AppV2 = foundry.applications.api.ApplicationV2;
-  return class D20abSlicerMenu extends AppV2 {
-    render() {
-      openSlicer("frame");
-      return this;
-    }
-  };
-}

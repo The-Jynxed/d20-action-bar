@@ -90,10 +90,10 @@ const bookName = (a, d) => (d.profileId ? spellProfile(a, d.profileId)?.name : n
 /** Shared drop types from PF1-style sheets: skills, saves, BAB, CMB and so on. */
 const MISC = {
   skill: { img: "icons/svg/book.svg", label: (d, a) => t("Misc.skill", { id: a?.getSkillInfo?.(d.skill)?.fullName ?? d.skill }), run: (a, d) => a.rollSkill?.(d.skill) },
-  save: { img: "icons/svg/shield.svg", label: d => t("Misc.save", { id: d.save }), run: (a, d) => a.rollSavingThrow?.(d.save) },
+  save: { img: "icons/svg/shield.svg", label: d => t("Misc.save", { id: globalThis.pf1?.config?.savingThrows?.[d.save] ?? d.save }), run: (a, d) => a.rollSavingThrow?.(d.save) },
   abilityScore: {
     img: "icons/svg/d20-grey.svg",
-    label: d => t("Misc.ability", { id: d.ability }),
+    label: d => t("Misc.ability", { id: globalThis.pf1?.config?.abilities?.[d.ability] ?? d.ability }),
     run: (a, d) => (a.system?.rollAbility ? a.system.rollAbility(d.ability) : a.rollAbilityTest?.(d.ability)),
   },
   bab: { img: "icons/svg/sword.svg", label: () => t("Misc.bab"), run: a => (a.system?.rollBAB ? a.system.rollBAB() : a.rollBAB?.()) },

@@ -10,14 +10,6 @@ export const t = (key, data) =>
 
 export const setting = key => game.settings.get(MODULE_ID, key);
 
-/** The actor the bar shows: the first selected token's actor, else the user's assigned character. */
-export function currentActor() {
-  const token = canvas?.tokens?.controlled?.[0];
-  const actor = token?.actor ?? game.user.character ?? null;
-  if (!actor || !actor.isOwner) return null;
-  return actor;
-}
-
 /** Token document to pass to item use, so chat cards and templates come from the right token. */
 export function currentTokenDoc(actor) {
   const token = canvas?.tokens?.controlled?.find(t => t.actor === actor);

@@ -3,31 +3,54 @@ import { MODULE_ID, MAX_SLOTS, t } from "./constants.js";
 import { registerSettings } from "./settings.js";
 import { applyArt } from "./art.js";
 import { ActionBar } from "./bar.js";
-import { openSlicer, slicerMenuClass } from "./slicer.js";
+import { openSlicer } from "./slicer.js";
+import { openMenu, menuClass } from "./menu.js";
+import { openArt, artWindowClass, refreshArt } from "./artwindow.js";
 import { getAdapter } from "./adapters.js";
+import { barTargets, dismissTurn } from "./targets.js";
 
-const bar = new ActionBar();
+const bar = new ActionBar({ id: "d20ab", target: () => barTargets().main });
+const second = new ActionBar({ id: "d20ab-second", target: () => barTargets().second, above: bar });
+
+/** Redraws both bars at most once per animation frame. The main bar goes first, because the second one sits on it. */
+let queued = false;
+const refresh = () => {
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(() => {
+    queued = false;
+    bar.render();
+    second.render();
+  });
+};
 
 Hooks.once("init", () => {
   registerSettings(
-    () => { applyArt(); bar.refresh(); },
-    async () => {
-      // "Reset position" is a one-shot checkbox: clear the saved spot, then untick it.
-      if (game.settings.get(MODULE_ID, "resetPosition")) {
-        await game.settings.set(MODULE_ID, "position", {});
-        await game.settings.set(MODULE_ID, "resetPosition", false);
-      }
-      applyArt();
-      bar.refresh();
+    () => { applyArt(); refresh(); refreshArt(); },
+    refresh,
+    () => {
+      refresh();
+      // Keep the toolbar button in step when the bar is switched somewhere else.
+      if ((game.release?.generation ?? 12) >= 13) ui.controls?.render?.({ reset: true });
+      else ui.controls?.initialize?.();
     }
   );
 
-  game.settings.registerMenu(MODULE_ID, "slicer", {
-    name: t("Slicer.menuName"),
-    label: t("Slicer.menuLabel"),
-    hint: t("Slicer.menuHint"),
-    icon: "fas fa-border-all",
-    type: slicerMenuClass(),
+  // Two buttons on Foundry's settings page: the bar's menu for everyone, and the art window for the GM.
+  game.settings.registerMenu(MODULE_ID, "menu", {
+    name: t("Panel.title"),
+    label: t("Panel.open"),
+    hint: t("Panel.entryHint"),
+    icon: "fas fa-sliders",
+    type: menuClass(() => bar),
+    restricted: false,
+  });
+  game.settings.registerMenu(MODULE_ID, "art", {
+    name: t("Art.title"),
+    label: t("Art.open"),
+    hint: t("Art.entryHint"),
+    icon: "fas fa-palette",
+    type: artWindowClass(),
     restricted: true,
   });
 
@@ -49,7 +72,56 @@ Hooks.once("init", () => {
     });
   }
 
-  game.modules.get(MODULE_ID).api = { bar, openSlicer, refresh: () => bar.refresh() };
+  // Keys for the small second bar, and one to switch the bars on and off. None are set until the player picks them.
+  for (let i = 0; i < 12; i++) {
+    game.keybindings.register(MODULE_ID, `second${i + 1}`, {
+      name: t("Keys.second", { n: i + 1 }),
+      editable: [],
+      precedence: CONST.KEYBINDING_PRECEDENCE.PRIORITY,
+      onDown: () => {
+        if (!second.actor || i >= second.slotCount) return false;
+        second.useSlot(i, null);
+        return true;
+      },
+    });
+  }
+  game.keybindings.register(MODULE_ID, "toggle", {
+    name: t("Keys.toggle"),
+    editable: [],
+    onDown: () => {
+      toggleBars();
+      return true;
+    },
+  });
+
+  game.modules.get(MODULE_ID).api = { bar, second, openMenu: group => openMenu({ bar, group }), openArt, openSlicer, refresh, toggle: toggleBars };
+});
+
+/** Each player's own switch. Off gives Foundry's macro bar back. */
+const toggleBars = (on = !game.settings.get(MODULE_ID, "enabled")) => game.settings.set(MODULE_ID, "enabled", !!on);
+
+/** A switch in the token tools on the left of the screen, for every player. */
+Hooks.on("getSceneControlButtons", controls => {
+  if (!getAdapter()) return;
+  const tool = {
+    name: "d20ab-toggle",
+    title: t("Ui.toggle"),
+    icon: "fas fa-grip",
+    toggle: true,
+    active: game.settings.get(MODULE_ID, "enabled"),
+  };
+  if (Array.isArray(controls)) {
+    // Foundry v12
+    controls.find(c => c.name === "token")?.tools.push({ ...tool, onClick: on => toggleBars(on) });
+  } else if (controls.tokens?.tools) {
+    controls.tokens.tools[tool.name] = { ...tool, order: 90, onChange: (event, on) => toggleBars(on) };
+  }
+});
+
+// Load the art as soon as the settings can be read. "ready" only comes once the map has loaded, which can take
+// a minute, and the bar is already on screen by then.
+Hooks.once("setup", () => {
+  if (getAdapter()) applyArt();
 });
 
 Hooks.once("ready", () => {
@@ -58,16 +130,23 @@ Hooks.once("ready", () => {
     return;
   }
   applyArt();
-  bar.render();
+  refresh();
 });
 
-const refresh = () => bar.refresh();
-const isShown = actor => !!actor && !!bar.actor && (actor === bar.actor || actor.uuid === bar.actor.uuid);
+const isShown = actor => !!actor && [bar, second].some(b => b.actor && (actor === b.actor || actor.uuid === b.actor.uuid));
 
 Hooks.on("canvasReady", refresh);
-Hooks.on("controlToken", refresh);
+Hooks.on("controlToken", (token, controlled) => {
+  if (controlled) dismissTurn();
+  refresh();
+});
+// Turns, for "jump to whoever's turn it is".
+for (const h of ["combatStart", "updateCombat", "deleteCombat", "updateCombatant", "deleteCombatant"]) Hooks.on(h, refresh);
 Hooks.on("updateActor", actor => { if (isShown(actor)) refresh(); });
 Hooks.on("updateToken", tokenDoc => { if (isShown(tokenDoc.actor)) refresh(); });
+// A shown character can go away.
+Hooks.on("deleteActor", refresh);
+Hooks.on("deleteToken", refresh);
 for (const h of ["createItem", "updateItem", "deleteItem"]) {
   Hooks.on(h, item => { if (isShown(item.parent)) refresh(); });
 }
