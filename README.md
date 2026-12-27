@@ -26,8 +26,9 @@ Click the sliders icon on the bar. A short menu opens, and each line has its own
 | **Health and resources** | Which health, spell and resource bars show for this character |
 | **Size and layout** | How many buttons, how big, and a button that puts the bars back in place |
 | **Look** | Spheres, portrait, key numbers, fading |
-| **Buttons and keys** | Replacing Foundry's macro bar, locking the bar, setting keys |
+| **Buttons and keys** | Replacing Foundry's macro bar, locking the bar, features with nothing to use, setting keys |
 | **Art** (GM only) | Opens the art window, where every player's art is set |
+| **Error log** | Opens a list of what went wrong with your buttons |
 
 Foundry's own settings page has the on/off switch and a button that opens the same menu, so you can reach it with no bar on screen.
 
@@ -49,6 +50,21 @@ The bar shows the token you select. With nothing selected it shows your default 
 Clicking a button always acts as the character on that bar, whichever token is selected. The number keys drive the main bar. Keys for the second bar are blank until you set them under **Configure Controls**. The small bar sits above the left end of the main bar, close to where WoW has its pet bar. **Place** under **Size and layout** moves it to the center. Its buttons are a little over half the size of the main bar's, and it shows health and one more bar until you pick others under **Health and resources**. Change its size under **Size and layout**. Drag the small bar by its handle to put it somewhere else, and use **Put the bars back in place** under **Size and layout** to undo that.
 
 Both bars use the same saved buttons for a character. Copies of the same unlinked token share their buttons, and each shows its own hit points.
+
+## Features with nothing to use
+
+Some features have no attack or use on them, like a movement bonus, and Pathfinder refuses to use them. **Features with nothing to use** under **Buttons and keys** decides what their buttons do:
+
+- **Play a short sound:** only you hear it, at your own Interface volume.
+- **Open a window to make a macro:** give the macro a name and what it does, and the button runs it from then on. It starts out posting the feature's description to chat. This needs your GM's permission to make macros.
+
+Right-click the button to make a macro at any time, edit it, or stop using it.
+
+## When something goes wrong
+
+**Error log** in the bar's menu lists each problem with a button: the character, what went wrong, what to try and where it came from. **Save as file** writes it all to a text file with the technical details, without your server's address. It does have your character and item names in it. The list is yours alone, stays on your computer and keeps the last 50.
+
+It covers the bar's own buttons, including messages from Pathfinder, Foundry or another module while a button is working. It doesn't list problems elsewhere in Foundry.
 
 ## Replacing the macro bar
 

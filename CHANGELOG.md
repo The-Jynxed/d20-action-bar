@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+- A button for a feature with nothing to use (like a movement bonus) no longer shows two red errors. It plays a short sound, or opens a window that makes a macro for the button. Pick which under Buttons and keys, Features with nothing to use.
+- A button with its own macro keeps its picture and runs the macro as the character on that bar. Right-click it to edit the macro or stop using it.
+- Error log in the bar's menu: what went wrong with a button, what to try, where it came from and the technical details. Save it as a file to share it. Each player has their own, and it keeps the last 50.
+- When Pathfinder already shows a message about a problem, the bar no longer adds a second one.
+- Fixed: picking Side for a small bar you had dragged away did nothing if it was already set to Side.
+
 ## 0.4.0
 - The small bar is smaller. Its health and second bar now sit in a thin strip over the buttons, instead of beside them. The name moved to the portrait's tooltip.
 - New option, Place: put the small bar at the side (above the left end of the main bar, the new default) or in the center.

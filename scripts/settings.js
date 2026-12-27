@@ -102,6 +102,11 @@ export function registerSettings(onArtChange, onLayoutChange, onToggle) {
   });
   client("fadeOpacity", Number, 0.25, { range: { min: 0, max: 1, step: 0.05 } });
   client("lockBar", Boolean, false);
+  // What a button does when its feature has nothing to use.
+  client("emptyUse", String, "sound", { choices: { sound: t("Empty.sound"), macro: t("Empty.macro") }, onChange: () => {} });
+
+  // Errors from using the bar, per world and player. log.js reads and writes it.
+  game.settings.register(MODULE_ID, "errorLog", { scope: "client", config: false, type: Object, default: {} });
 
   // Where the player dragged each bar to. Not shown in the settings window.
   for (const key of ["position", "secondPosition"]) {

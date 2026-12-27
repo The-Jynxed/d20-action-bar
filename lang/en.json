@@ -160,6 +160,10 @@
       "secondPlace": {
         "Name": "Small bar's place",
         "Hint": "Where the small bar sits above the main one. Picking a place also brings it back if you dragged it away."
+      },
+      "emptyUse": {
+        "Name": "Features with nothing to use",
+        "Hint": "Some features have no attack or use on them, like a movement bonus. Pressing one can play a short sound, or open a window that makes a macro for the button."
       }
     },
     "Repeat": {
@@ -199,7 +203,7 @@
     "Warn": {
       "notOwnItem": "Drag the item from this character's own sheet, so the button uses their copy.",
       "missing": "That item is no longer on this character.",
-      "useFailed": "Using that button failed. The console (F12) has details.",
+      "useFailed": "{name} didn't work. The error log in the bar's menu says why.",
       "cantHold": "The action bar can't hold that. Drop an item, spell, ability, action, skill, save or macro."
     },
     "Slot": {
@@ -216,7 +220,10 @@
     "Menu": {
       "open": "Open sheet",
       "chat": "Post to chat",
-      "clear": "Remove from bar"
+      "clear": "Remove from bar",
+      "makeMacro": "Make a macro",
+      "editMacro": "Edit its macro",
+      "dropMacro": "Stop using its macro"
     },
     "Slicer": {
       "gmOnly": "Only the GM can change the bar art.",
@@ -256,7 +263,8 @@
         "layout": "Size and layout",
         "look": "Look",
         "keys": "Buttons and keys",
-        "art": "Art"
+        "art": "Art",
+        "log": "Error log"
       },
       "defaultActor": "My default character",
       "secondActor": "Kept on the small bar",
@@ -290,7 +298,8 @@
       "lockBar": "Lock the bar",
       "controls": "Set keys",
       "howToPick": "To pick someone, select their token and open this menu.",
-      "secondPlace": "Place"
+      "secondPlace": "Place",
+      "emptyUse": "Features with nothing to use"
     },
     "Art": {
       "title": "Action bar art",
@@ -326,7 +335,61 @@
     },
     "Place": {
       "side": "Side: above the left end",
-      "center": "Center: above the middle"
+      "center": "Center: above the middle",
+      "moved": "Where you moved it"
+    },
+    "Empty": {
+      "sound": "Play a short sound",
+      "macro": "Open a window to make a macro"
+    },
+    "Macro": {
+      "title": "Make a macro",
+      "intro": "{name} has nothing to use on its own. Make a macro, and this button runs it from now on.",
+      "name": "Name",
+      "type": "Kind",
+      "types": {
+        "script": "Script",
+        "chat": "Chat message"
+      },
+      "command": "What it does",
+      "comment": "actor, token and item are the ones on the bar you pressed.",
+      "emote": "uses {name}.",
+      "asIs": "As it stands, a script posts the feature's description to chat, and a chat message says you used it. Change it to do anything a macro can.",
+      "noScripts": "Your GM hasn't allowed you script macros, so this one can only be a chat message.",
+      "notAllowed": "Your GM hasn't allowed you to make macros, so this button can't have one.",
+      "make": "Make macro",
+      "cancel": "Cancel"
+    },
+    "Log": {
+      "title": "Action bar error log",
+      "intro": "The newest is on top. This list is yours: other players have their own.",
+      "empty": "Nothing has gone wrong with your bar's buttons.",
+      "save": "Save as file",
+      "clear": "Clear the list",
+      "fileTitle": "RPG Action Bar error log",
+      "mainButton": "Button {n}",
+      "smallButton": "Small bar, button {n}",
+      "times": "{n} times",
+      "button": "Button",
+      "actor": "Character",
+      "what": "What went wrong",
+      "hint": "What to try",
+      "source": "Came from",
+      "tech": "Technical details",
+      "nothing": "{name} has nothing to use. Pathfinder can only use something that has an action on it, such as an attack.",
+      "crash": "{name} stopped partway because of a programming error.",
+      "from": {
+        "bar": "The action bar",
+        "macro": "Your macro {name}",
+        "foundry": "Foundry"
+      },
+      "try": {
+        "nothing": "Add an action on the feature's own sheet. Or right-click the button and pick Make a macro.",
+        "permission": "Ask your GM whether you're allowed to do this.",
+        "macro": "Right-click the button, open its macro and check what it does.",
+        "bar": "Save this log as a file and report it on the action bar's GitHub page.",
+        "other": "Try the same thing from the character sheet. If it fails there too, the problem isn't the bar."
+      }
     }
   }
 }

@@ -362,3 +362,25 @@ body.d20ab-replacing :is(#d20ab, #d20ab-second):not(.placed):not(.docked):not(.r
 .d20ab-slicer .preview { box-sizing: border-box; background: #3b2414; }
 .d20ab-slicer .preview.small { width: 140px; height: 70px; }
 .d20ab-slicer .preview.wide { width: 360px; height: 120px; }
+
+/* ---- Making a macro ---- */
+.d20ab-macro .window-content { display: flex; flex-direction: column; gap: 8px; }
+.d20ab-macro label { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 8px; margin: 0; }
+.d20ab-macro label.tall { grid-template-columns: 1fr; gap: 3px; }
+.d20ab-macro textarea { width: 100%; min-height: 110px; resize: vertical; font-family: monospace; font-size: 12px; line-height: 1.4; }
+.d20ab-macro .note { margin: 0; opacity: 0.8; }
+.d20ab-macro footer, .d20ab-log footer { display: flex; gap: 6px; }
+.d20ab-macro footer button, .d20ab-log footer button { flex: 1; margin: 0; }
+
+/* ---- The error log ---- */
+.d20ab-log .window-content { display: flex; flex-direction: column; gap: 8px; }
+.d20ab-log .note { margin: 0; opacity: 0.8; }
+.d20ab-log ol { flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0 4px 0 0; list-style: none; }
+.d20ab-log li { margin: 0 0 8px; padding: 7px 9px; border: 1px solid rgba(217, 158, 53, 0.45); border-radius: 5px; }
+.d20ab-log li header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; }
+.d20ab-log li time { font-size: 12px; opacity: 0.75; }
+.d20ab-log dl { display: grid; grid-template-columns: 112px 1fr; gap: 2px 8px; margin: 5px 0; }
+.d20ab-log dt { margin: 0; font-weight: normal; opacity: 0.75; }
+.d20ab-log dd { margin: 0; user-select: text; }
+.d20ab-log summary { cursor: pointer; font-size: 12px; opacity: 0.85; }
+.d20ab-log pre { max-height: 180px; margin: 4px 0 0; padding: 6px; overflow: auto; font-size: 11px; white-space: pre-wrap; user-select: text; background: rgba(0, 0, 0, 0.3); }

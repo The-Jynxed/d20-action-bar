@@ -4,6 +4,7 @@ import { MODULE_ID, MAX_SLOTS, t, setting, escape } from "./constants.js";
 import { getAdapter } from "./adapters.js";
 import { homeActor } from "./targets.js";
 import { openArt } from "./artwindow.js";
+import { openLog } from "./logwindow.js";
 
 const label = key => escape(t(`Panel.${key}`));
 const help = key => `<i class="fas fa-circle-question help" data-tooltip="${escape(t(`Settings.${key}.Hint`))}"></i>`;
@@ -13,10 +14,18 @@ const help = key => `<i class="fas fa-circle-question help" data-tooltip="${esca
 const check = key => `
   <label class="row"><input type="checkbox" data-set="${key}" ${setting(key) ? "checked" : ""}><span>${label(key)}</span>${help(key)}</label>`;
 
-const choice = (key, options) => `
+const choice = (key, options, now = setting(key)) => `
   <div class="row stack"><span>${label(key)}${help(key)}</span>
-    <select data-set="${key}" aria-label="${label(key)}">${options.map(([v, text]) => `<option value="${v}" ${setting(key) === v ? "selected" : ""}>${escape(text)}</option>`).join("")}</select>
+    <select data-set="${key}" aria-label="${label(key)}">${options.map(([v, text]) => `<option value="${v}" ${now === v ? "selected" : ""}>${escape(text)}</option>`).join("")}</select>
   </div>`;
+
+/** Side or center. A bar moved by hand is in neither, so it shows that, and picking either one brings it back. */
+function placeChoice() {
+  const moved = Number.isFinite(setting("secondPosition")?.left);
+  const options = [["side", t("Place.side")], ["center", t("Place.center")]];
+  if (moved) options.unshift(["moved", t("Place.moved")]);
+  return choice("secondPlace", options, moved ? "moved" : undefined);
+}
 
 const show = (value, unit) => (unit === "%" ? `${Math.round(value * 100)}%` : `${value}${unit}`);
 const slider = (key, min, max, step, unit = "") => `
@@ -83,7 +92,7 @@ const GROUPS = {
       slider("slotSize", 28, 96, 2, "px"),
       slider("scale", 0.5, 2, 0.05, "%"),
       setting("showOrbs") ? slider("orbSize", 64, 220, 4, "px") : "",
-      setting("secondBar") === "off" ? "" : `<h4>${label("smallBar")}</h4>${choice("secondPlace", [["side", t("Place.side")], ["center", t("Place.center")]])}${slider("secondSlots", 1, 12, 1)}${slider("secondScale", 0.4, 1.5, 0.01, "%")}`,
+      setting("secondBar") === "off" ? "" : `<h4>${label("smallBar")}</h4>${placeChoice()}${slider("secondSlots", 1, 12, 1)}${slider("secondScale", 0.4, 1.5, 0.01, "%")}`,
       `<div class="buttons">${button("recenter", t("Panel.recenter"))}</div>`,
     ],
   },
@@ -103,6 +112,7 @@ const GROUPS = {
       check("replaceHotbar"),
       reload ? `<p class="note">${label("reloadNote")}</p><div class="buttons">${button("reload", t("Panel.reload"))}</div>` : "",
       check("lockBar"),
+      choice("emptyUse", [["sound", t("Empty.sound")], ["macro", t("Empty.macro")]]),
       `<div class="buttons">${button("controls", t("Panel.controls"))}</div>`,
     ],
   },
@@ -172,8 +182,9 @@ function draw() {
       <i class="fas ${g.icon}"></i><span>${label(`groups.${key}`)}</span><i class="fas fa-chevron-right go"></i>
     </button>`).join("");
   const art = game.user.isGM ? `<button type="button" data-act="art"><i class="fas fa-palette"></i><span>${label("groups.art")}</span><i class="fas fa-up-right-from-square go"></i></button>` : "";
+  const log = `<button type="button" data-act="log"><i class="fas fa-triangle-exclamation"></i><span>${label("groups.log")}</span><i class="fas fa-up-right-from-square go"></i></button>`;
   el.innerHTML = `
-    <nav>${items}${art}</nav>
+    <nav>${items}${art}${log}</nav>
     ${group ? `<div class="sub"><h3>${label(`groups.${group}`)}</h3>${GROUPS[group].body(panel).join("")}</div>` : ""}`;
   place();
 }
@@ -223,6 +234,7 @@ async function onClick(ev) {
     case "reload": return window.location.reload();
     case "controls": closeMenu(); return openControls();
     case "art": closeMenu(); return openArt();
+    case "log": closeMenu(); return openLog();
   }
   redraw();
 }
@@ -242,6 +254,7 @@ async function onChange(ev) {
     await panel.bar.setBarKeys(panel.actor, keys);
   } else if (i.dataset.set) {
     const key = i.dataset.set;
+    if (key === "secondPlace" && i.value === "moved") return; // where it already is
     await game.settings.set(MODULE_ID, key, i.type === "checkbox" ? i.checked : i.value);
     // The number keys are handed over when Foundry loads, so this one needs a reload.
     if (key === "replaceHotbar" && panel) panel.reload = !panel.reload;

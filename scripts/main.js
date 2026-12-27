@@ -8,6 +8,8 @@ import { openMenu, menuClass } from "./menu.js";
 import { openArt, artWindowClass, refreshArt } from "./artwindow.js";
 import { getAdapter } from "./adapters.js";
 import { barTargets, dismissTurn } from "./targets.js";
+import { readMessages } from "./log.js";
+import { openLog } from "./logwindow.js";
 
 const bar = new ActionBar({ id: "d20ab", target: () => barTargets().main });
 const second = new ActionBar({ id: "d20ab-second", target: () => barTargets().second, above: bar });
@@ -94,7 +96,7 @@ Hooks.once("init", () => {
     },
   });
 
-  game.modules.get(MODULE_ID).api = { bar, second, openMenu: group => openMenu({ bar, group }), openArt, openSlicer, refresh, toggle: toggleBars };
+  game.modules.get(MODULE_ID).api = { bar, second, openMenu: group => openMenu({ bar, group }), openArt, openSlicer, openLog, refresh, toggle: toggleBars };
 });
 
 /** Each player's own switch. Off gives Foundry's macro bar back. */
@@ -129,6 +131,7 @@ Hooks.once("ready", () => {
     console.warn(`${MODULE_ID} | System "${game.system.id}" is not supported; the bar stays hidden.`);
     return;
   }
+  readMessages();
   applyArt();
   refresh();
 });

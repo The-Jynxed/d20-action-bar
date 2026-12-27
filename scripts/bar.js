@@ -1,10 +1,12 @@
 // A bar: one element on the page, rebuilt whenever the character it shows changes. There are two of them,
 // the main bar and an optional small second one.
 // It is plain HTML (not a Foundry window), so it works the same on Foundry v12, v13 and v14.
-import { MODULE_ID, MAX_SLOTS, t, setting, actorKey, escape } from "./constants.js";
+import { MODULE_ID, MAX_SLOTS, t, setting, actorKey, currentTokenDoc, escape } from "./constants.js";
 import { getAdapter } from "./adapters.js";
 import { orbSvg } from "./orb.js";
 import { openMenu } from "./menu.js";
+import { watch, logNothing } from "./log.js";
+import { openMacroMaker, playNothing, runMacro } from "./macromaker.js";
 
 const DRAG_TYPE = "d20ab-slot";
 
@@ -339,12 +341,41 @@ export class ActionBar {
     if (!actor || !adapter) return;
     const slot = this.getSlots(actor)[index];
     if (!slot) return;
-    try {
-      await adapter.use(actor, slot, ev ?? null);
-    } catch (err) {
-      console.error(`${MODULE_ID} | Using slot ${index + 1} failed`, err);
-      ui.notifications.error(t("Warn.useFailed"));
-    }
+    const ctx = this._context(actor, slot, index);
+    return watch(ctx, async () => {
+      // A macro made for this button. If it was deleted since, the button goes back to what it was.
+      const macro = slot.macro ? await fromUuid(slot.macro) : null;
+      if (macro) {
+        ctx.macro = macro.name;
+        return runMacro(macro, { actor, token: currentTokenDoc(actor), item: actor.items.get(slot.itemId) });
+      }
+      const item = adapter.nothingToUse(actor, slot);
+      if (!item) return adapter.use(actor, slot, ev ?? null);
+      logNothing(ctx, item);
+      return setting("emptyUse") === "macro" ? this._makeMacro(actor, slot, index, item) : playNothing();
+    });
+  }
+
+  /** How the error log names a button. */
+  _context(actor, slot, index) {
+    let name = "";
+    try { name = getAdapter()?.describe(actor, slot)?.name ?? ""; } catch (err) { /* the log can do without it */ }
+    const which = t(this.above ? "Log.smallButton" : "Log.mainButton", { n: index + 1 });
+    return { button: name ? `${which}: ${name}` : which, actor: actor.token?.name ?? actor.name, macro: slot?.kind === "macro" ? name : null };
+  }
+
+  _makeMacro(actor, slot, index, item) {
+    return openMacroMaker({
+      item,
+      ctx: this._context(actor, slot, index),
+      assign: uuid => {
+        // The window may have been open for a while: only touch the button if it still holds the same feature.
+        const slots = this.getSlots(actor);
+        if (slots[index]?.itemId !== slot.itemId) return;
+        slots[index] = { ...slots[index], macro: uuid };
+        return this.setSlots(actor, slots);
+      },
+    });
   }
 
   async _onDrop(index, ev) {
@@ -352,6 +383,10 @@ export class ActionBar {
     ev.stopPropagation();
     const actor = this.actor;
     if (!actor) return;
+    return watch(this._context(actor, null, index), () => this._drop(actor, index, ev));
+  }
+
+  async _drop(actor, index, ev) {
     let data;
     try { data = JSON.parse(ev.dataTransfer.getData("text/plain")); } catch { return; }
 
@@ -388,6 +423,8 @@ export class ActionBar {
     const adapter = getAdapter();
     const items = [["open", "fa-file-lines", t("Menu.open")]];
     if (slot.kind === "item") items.push(["chat", "fa-comment", t("Menu.chat")]);
+    if (slot.macro) items.push(["macro", "fa-code", t("Menu.editMacro")], ["unmacro", "fa-link-slash", t("Menu.dropMacro")]);
+    else if (adapter.nothingToUse(actor, slot)) items.push(["make", "fa-code", t("Menu.makeMacro")]);
     if (!setting("lockBar")) items.push(["clear", "fa-trash", t("Menu.clear")]);
 
     const menu = document.createElement("nav");
@@ -405,9 +442,20 @@ export class ActionBar {
     menu.addEventListener("click", async e => {
       const act = e.target.closest("a")?.dataset.act;
       close();
-      if (act === "open") adapter.openSheet(actor, slot);
-      else if (act === "chat") adapter.toChat(actor, slot);
-      else if (act === "clear") this.clearSlot(index);
+      if (!act) return;
+      watch(this._context(actor, slot, index), async () => {
+        if (act === "open") return adapter.openSheet(actor, slot);
+        if (act === "chat") return adapter.toChat(actor, slot);
+        if (act === "clear") return this.clearSlot(index);
+        if (act === "make") return this._makeMacro(actor, slot, index, actor.items.get(slot.itemId));
+        const macro = act === "macro" ? await fromUuid(slot.macro) : null;
+        if (macro) return macro.sheet.render(true);
+        // "Stop using the macro", or its macro was deleted: the button keeps its feature. The macro itself stays.
+        const slots = this.getSlots(actor);
+        const { macro: gone, ...rest } = slots[index] ?? {};
+        slots[index] = rest;
+        return this.setSlots(actor, slots);
+      });
     });
   }
 

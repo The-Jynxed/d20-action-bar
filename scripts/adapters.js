@@ -172,6 +172,11 @@ const base = {
     return null;
   },
 
+  /** The item behind a slot when the system would refuse to use it because there is nothing on it to use, else null. */
+  nothingToUse() {
+    return null;
+  },
+
   async use(actor, slot, ev) {
     if (slot.kind === "macro") {
       const macro = await fromUuid(slot.uuid);
@@ -328,6 +333,14 @@ const pf1Adapter = {
     if (typeof item.system?.setActive === "function") return item.system.setActive(state);
     if (item.setActive) return item.setActive(state);
     return item.update({ "system.active": state });
+  },
+  /** Same test as PF1's own Item.use(): some item types bring their own system.use, the rest need an action. */
+  nothingToUse(actor, slot) {
+    if (slot.kind !== "item" && slot.kind !== "action") return null;
+    const item = actor.items.get(slot.itemId);
+    if (!item?.actions || item.actions.size > 0) return null;
+    if (slot.kind === "item" && this.isToggle(item)) return null;
+    return typeof item.system?.use === "function" ? null : item;
   },
   useItem(actor, item, ev) {
     return item.use({ ev, token: currentTokenDoc(actor) });
