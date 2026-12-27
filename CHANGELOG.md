@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+- The small bar is smaller. Its health and second bar now sit in a thin strip over the buttons, instead of beside them. The name moved to the portrait's tooltip.
+- New option, Place: put the small bar at the side (above the left end of the main bar, the new default) or in the center.
+- The small bar's text and thin lines are drawn at their real size, so they stay sharp.
+- A small bar you moved or resized yourself keeps that place and size.
+
 ## 0.3.0
 - Each player can switch the bar on and off from the token tools, or with a key.
 - Pick a default character to show when no token is selected, or show nothing.

@@ -139,11 +139,14 @@ export class ActionBar {
 
   _applyLayout() {
     const el = this.el;
-    const size = setting("slotSize");
+    // The small bar is laid out at its own size instead of being shrunk, so its text and thin lines stay sharp.
+    const k = this.above ? setting("secondScale") : 1;
+    const size = Math.round(setting("slotSize") * k);
     const count = this.slotCount;
     el.style.setProperty("--d20ab-slot-size", `${size}px`);
+    if (this.above) el.style.setProperty("--d20ab-k", String(size / 48));
     el.style.setProperty("--d20ab-per-row", this.above ? count : Math.min(setting("slotsPerRow"), count));
-    el.style.setProperty("--d20ab-scale", this.above ? setting("secondScale") : setting("scale"));
+    el.style.setProperty("--d20ab-scale", this.above ? 1 : setting("scale"));
     el.style.setProperty("--d20ab-orb-size", `${setting("orbSize")}px`);
     const pos = setting(this.positionKey) ?? {};
     if (Number.isFinite(pos.left) && Number.isFinite(pos.top)) {
@@ -201,6 +204,14 @@ export class ActionBar {
     const parent = host ?? document.body;
     if (el.parentElement !== parent) parent.appendChild(el);
     el.classList.toggle("riding", !!host);
+    // Line it up with the frame of the main bar, not with the spheres at its ends.
+    const side = setting("secondPlace") === "side";
+    el.classList.toggle("side", !!host && side);
+    host?.classList.toggle("d20ab-has-side", side);
+    if (host) {
+      const inner = host.querySelector(".d20ab-inner");
+      el.style.left = `${inner.offsetLeft + (side ? 0 : inner.offsetWidth / 2)}px`;
+    }
   }
 
   /**
@@ -410,7 +421,7 @@ export class ActionBar {
       const rect = el.getBoundingClientRect();
       // Moving a docked bar takes it out of the macro bar's spot; "Reset bar position" puts it back.
       if (el.classList.contains("docked") || el.classList.contains("riding")) {
-        el.classList.remove("docked", "riding");
+        el.classList.remove("docked", "riding", "side");
         document.body.appendChild(el);
         el.style.left = `${rect.left}px`;
         el.style.top = `${rect.top}px`;

@@ -156,6 +156,10 @@
       "lockBar": {
         "Name": "Lock the bar",
         "Hint": "Stops moving the bar and rearranging or clearing buttons. Using buttons and dropping new ones still works."
+      },
+      "secondPlace": {
+        "Name": "Small bar's place",
+        "Hint": "Where the small bar sits above the main one. Picking a place also brings it back if you dragged it away."
       }
     },
     "Repeat": {
@@ -285,7 +289,8 @@
       "reload": "Reload now",
       "lockBar": "Lock the bar",
       "controls": "Set keys",
-      "howToPick": "To pick someone, select their token and open this menu."
+      "howToPick": "To pick someone, select their token and open this menu.",
+      "secondPlace": "Place"
     },
     "Art": {
       "title": "Action bar art",
@@ -318,6 +323,10 @@
       "fine": "Fine-tuning",
       "resetAll": "Reset all art",
       "resetAllAsk": "Put every piece back to the included art? Your own files stay where they are."
+    },
+    "Place": {
+      "side": "Side: above the left end",
+      "center": "Center: above the middle"
     }
   }
 }

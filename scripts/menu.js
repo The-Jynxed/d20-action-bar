@@ -83,7 +83,7 @@ const GROUPS = {
       slider("slotSize", 28, 96, 2, "px"),
       slider("scale", 0.5, 2, 0.05, "%"),
       setting("showOrbs") ? slider("orbSize", 64, 220, 4, "px") : "",
-      setting("secondBar") === "off" ? "" : `<h4>${label("smallBar")}</h4>${slider("secondSlots", 1, 12, 1)}${slider("secondScale", 0.4, 1.5, 0.01, "%")}`,
+      setting("secondBar") === "off" ? "" : `<h4>${label("smallBar")}</h4>${choice("secondPlace", [["side", t("Place.side")], ["center", t("Place.center")]])}${slider("secondSlots", 1, 12, 1)}${slider("secondScale", 0.4, 1.5, 0.01, "%")}`,
       `<div class="buttons">${button("recenter", t("Panel.recenter"))}</div>`,
     ],
   },
@@ -245,6 +245,8 @@ async function onChange(ev) {
     await game.settings.set(MODULE_ID, key, i.type === "checkbox" ? i.checked : i.value);
     // The number keys are handed over when Foundry loads, so this one needs a reload.
     if (key === "replaceHotbar" && panel) panel.reload = !panel.reload;
+    // Picking a place also brings back a small bar that was dragged somewhere else.
+    if (key === "secondPlace") await game.settings.set(MODULE_ID, "secondPosition", {});
   }
   redraw();
 }

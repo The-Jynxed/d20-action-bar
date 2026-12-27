@@ -30,12 +30,17 @@ body.d20ab-replacing :is(#d20ab, #d20ab-second):not(.placed):not(.docked):not(.r
   pointer-events: auto;
 }
 
-/* ---- The small second bar: how big it is and where it sits ---- */
-#d20ab-second { z-index: 61; --d20ab-frame-width: var(--d20ab-frame-width-small, 14px); --d20ab-gap: 3px; }
-#d20ab-second.riding {
-  position: absolute; left: 50%; top: auto; bottom: calc(100% + 16px);
-  transform: translateX(-50%) scale(var(--d20ab-scale)); transform-origin: bottom center;
+/* ---- The small second bar: how big it is and where it sits. --d20ab-k is its button size against 48px. ---- */
+#d20ab-second {
+  z-index: 61; --d20ab-k: 0.58; --d20ab-gap: 2px;
+  --d20ab-frame-width: calc(var(--d20ab-frame-width-small, 14px) * var(--d20ab-k) * 0.75);
 }
+#d20ab-second.riding {
+  position: absolute; left: 50%; top: auto; bottom: calc(100% + 16px); /* clear of the main bar's handle */
+  transform: translateX(-50%); transform-origin: bottom center;
+}
+#d20ab-second.riding.side { bottom: calc(100% + 3px); transform: none; transform-origin: bottom left; }
+#d20ab.d20ab-has-side:has(> #d20ab-second.side) > .d20ab-handle { left: 75%; }
 
 :is(#d20ab, #d20ab-second).placed { bottom: auto; transform: scale(var(--d20ab-scale)); transform-origin: top left; }
 :is(#d20ab, #d20ab-second).dragging { opacity: 0.85; }
@@ -218,17 +223,35 @@ body.d20ab-replacing :is(#d20ab, #d20ab-second):not(.placed):not(.docked):not(.r
 :is(#d20ab, #d20ab-second) .d20ab-slot .charges { right: 7px; bottom: 5px; }
 :is(#d20ab, #d20ab-second) .d20ab-slot .key { left: 8px; top: 5px; color: #f6dc92; font-size: 10px; }
 
-/* ---- The small second bar, laid out in one row. After the shared rules, so that these win. ---- */
-#d20ab-second .d20ab-inner { display: flex; align-items: center; gap: 6px; padding: 2px 4px; }
-#d20ab-second .d20ab-top { margin-bottom: 0; }
-#d20ab-second .d20ab-portrait { width: 46px; height: 46px; }
-#d20ab-second .d20ab-portrait img { inset: 3px; width: 40px; height: 40px; }
-#d20ab-second .d20ab-status { flex: 0 0 auto; width: 144px; min-width: 0; }
-#d20ab-second .d20ab-bars { gap: 1px; }
-#d20ab-second .d20ab-bar { height: 17px; border-width: min(var(--d20ab-bar-width, 4px), 3px); border-image-width: min(var(--d20ab-bar-width, 4px), 3px); }
-#d20ab-second .d20ab-bar .label { padding: 0 4px; font-size: 12px; }
-#d20ab-second .d20ab-bar .label .name { overflow: hidden; text-overflow: ellipsis; }
-#d20ab-second .d20ab-name { margin: 0; font-size: 14px; line-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* ---- The small second bar: portrait on the left, thin bars over the buttons. After the shared rules, so that
+   these win. The name is in the portrait's tooltip, and each bar's name is in its own. ---- */
+#d20ab-second {
+  --d20ab-strip: calc(17px * var(--d20ab-k)); /* height of a thin bar */
+  --d20ab-small-text: max(9px, calc(15px * var(--d20ab-k)));
+  --d20ab-small-inset: calc(var(--d20ab-slot-inset, 5px) * var(--d20ab-k));
+}
+#d20ab-second .d20ab-inner { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1px 2px; padding: 1px 2px; }
+#d20ab-second .d20ab-top { display: contents; }
+#d20ab-second .d20ab-portrait {
+  grid-row: 1 / 3; grid-column: 1; margin-right: 2px;
+  width: calc(var(--d20ab-slot-size) + var(--d20ab-strip)); height: calc(var(--d20ab-slot-size) + var(--d20ab-strip));
+}
+#d20ab-second .d20ab-portrait img { inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); }
+#d20ab-second .d20ab-name { display: none; }
+#d20ab-second .d20ab-status { grid-row: 1; grid-column: 2; width: 0; min-width: 100%; }
+#d20ab-second .d20ab-bars { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; }
+#d20ab-second .d20ab-bars:has(> :nth-child(4)) { grid-auto-flow: row; grid-template-columns: repeat(3, 1fr); gap: 1px 2px; }
+#d20ab-second .d20ab-bar { box-sizing: border-box; height: var(--d20ab-strip); border: 1px solid #a56a1e; border-image: none; }
+#d20ab-second .d20ab-bar .label { padding: 0 2px; justify-content: center; font-size: var(--d20ab-small-text); line-height: 1; }
+#d20ab-second .d20ab-bar .label .name { display: none; }
+#d20ab-second .d20ab-config { grid-row: 1; grid-column: 3; align-self: center; padding: 0 1px; font-size: var(--d20ab-small-text); line-height: 1; }
+#d20ab-second .d20ab-slots { grid-row: 2; grid-column: 2 / 4; }
+#d20ab-second .d20ab-slot img {
+  inset: var(--d20ab-small-inset);
+  width: calc(100% - 2 * var(--d20ab-small-inset)); height: calc(100% - 2 * var(--d20ab-small-inset));
+}
+#d20ab-second .d20ab-slot .charges { right: calc(7px * var(--d20ab-k)); bottom: calc(5px * var(--d20ab-k)); font-size: var(--d20ab-small-text); }
+#d20ab-second .d20ab-slot .key { left: calc(8px * var(--d20ab-k)); top: calc(5px * var(--d20ab-k)); font-size: var(--d20ab-small-text); }
 
 /* ---- Right-click menu ---- */
 #d20ab-menu {
