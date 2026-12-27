@@ -1,6 +1,8 @@
 # RPG Action Bar (Foundry VTT)
 
 > **Work in progress.** The wood, gold and glass art included now is a stand-in until the final art is done.
+>
+> Human art is still intended to come, but the artist is disabled and is limited, so please be patient. Feel free to use your own art. I encourage funding human artists.
 
 A video-game style bar at the bottom of the screen for **Pathfinder 1e**, and for D&D 3.5 through the **D35E** system.
 
